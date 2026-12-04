@@ -4,132 +4,172 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Have You Seen My Audio Twin?</title>
-<meta name="description" content="A lost-and-found board for Wrapped audio twins. Put up a poster for your twin, wait for them to post theirs, and prove it's really them before you swap contacts.">
+<meta name="description" content="Wrapped paired you with an audio twin somewhere in the world. Broadcast their card, listen for theirs, and prove it's really them with a song before you swap contacts.">
+<meta property="og:title" content="Is anyone out there? Find your audio twin">
+<meta property="og:description" content="Broadcast your Wrapped audio twin's card and listen for theirs. Prove it's really them with a song before you swap contacts.">
+<meta property="og:url" content="https://haveyouseenmytwin.com/">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0a1222">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1222'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%2346dcc4' stroke-width='3' opacity='.7'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%23ffb347' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23ffb347'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Big+Shoulders+Stencil+Display:wght@800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --ink: #1d1b17;
-    --ink-soft: #4a463e;
-    --paper: #fffdf7;
-    --board: #e7dcc6;
-    --board-dark: #d6c7a8;
-    --red: #b3261e;
-    --red-dark: #8c1d17;
-    --green: #1e6b3a;
-    --line: #c9bb9c;
-    --focus: #1f4fd1;
-    --radius: 4px;
-    --font-head: "Anton", Impact, "Arial Narrow", sans-serif;
+    color-scheme: dark;
+    --bg: #0a1222;
+    --panel: #122039;
+    --panel-2: #0d1830;
+    --mapbg: #081020;
+    --ink: #f1ece2;
+    --muted: #a9b5cb;
+    --amber: #ffb347;
+    --teal: #46dcc4;
+    --line: #283a5a;
+    --field-line: #6b7fa3;
+    --error: #ff9b8f;
+    --focus: #ffffff;
+    --radius: 14px;
+    --font-display: "Big Shoulders Stencil Display", "Big Shoulders Stencil", Impact, "Arial Narrow", sans-serif;
     --font-body: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; min-width: 0; }
   html { -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0; color: var(--ink); background: var(--board);
-    background-image: radial-gradient(rgba(0,0,0,.05) 1px, transparent 1px);
-    background-size: 6px 6px;
-    font: 1.0625rem/1.55 var(--font-body);
-  }
-  a { color: var(--red-dark); text-underline-offset: 2px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 1.0625rem/1.55 var(--font-body); overflow-x: clip; }
+  a { color: var(--amber); text-underline-offset: 3px; }
   a:hover { color: var(--ink); }
-  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-  .skip { position: absolute; left: -999px; top: 0; background: var(--paper); padding: .5rem 1rem; z-index: 10; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .skip { position: absolute; left: -999px; top: 0; background: var(--ink); color: var(--bg); padding: .6rem 1rem; z-index: 10; }
   .skip:focus { left: 1rem; }
-  .wrap { max-width: 72rem; margin: 0 auto; padding: 0 16px; }
-  .narrow { max-width: 44rem; }
+  .wrap { max-width: 76rem; margin: 0 auto; padding: 0 16px; }
+  @media (min-width: 48rem) { .wrap { padding: 0 32px; } }
+  .narrow { max-width: 46rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .hp { position: absolute; left: -9999px; }
+  .muted { color: var(--muted); }
+  .mono { font-family: var(--font-mono); }
 
-  header.site { padding: 1rem 0; border-bottom: 2px solid var(--ink); background: var(--paper); }
-  header.site .wrap { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; align-items: center; justify-content: space-between; }
-  .logo { font-family: var(--font-head); font-size: 1.5rem; letter-spacing: .02em; text-transform: uppercase; color: var(--ink); text-decoration: none; }
-  .logo span { color: var(--red); }
-  nav ul { list-style: none; display: flex; gap: 1.25rem; margin: 0; padding: 0; flex-wrap: wrap; }
-  nav a { color: var(--ink); font-weight: 700; }
+  /* header and footer */
+  header.site { border-bottom: 1px solid var(--line); }
+  header.site .wrap { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; align-items: center; justify-content: space-between; padding-top: 1rem; padding-bottom: 1rem; }
+  .logo { display: inline-flex; align-items: center; gap: .6rem; font: 800 1.6rem/1 var(--font-display); letter-spacing: .01em; color: var(--ink); text-decoration: none; text-transform: uppercase; }
+  .logo span { color: var(--amber); }
+  .logo svg { width: 28px; height: 28px; flex: none; }
+  nav ul { list-style: none; display: flex; gap: .25rem 1.25rem; margin: 0; padding: 0; flex-wrap: wrap; }
+  nav a { color: var(--ink); font-weight: 700; display: inline-block; padding: .5rem 0; min-height: 44px; }
+  nav a[aria-current=page] { color: var(--amber); }
+  footer.site { border-top: 1px solid var(--line); padding: 1.5rem 0 2.5rem; font-size: .95rem; color: var(--muted); margin-top: 3rem; }
+  footer.site p { margin: .25rem 0; }
+  footer.site a { color: var(--ink); }
 
-  h1, h2, .poster h3 { font-family: var(--font-head); font-weight: 400; text-transform: uppercase; letter-spacing: .01em; line-height: 1.05; }
-  h1 { font-size: clamp(2.5rem, 7vw, 4.75rem); margin: 0 0 1rem; }
-  h2 { font-size: clamp(1.75rem, 4vw, 2.5rem); margin: 2.5rem 0 1rem; }
+  /* type */
+  h1, h2, .tx h3, legend.big { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: .01em; line-height: 1.02; }
+  h1 { font-size: clamp(2.75rem, 8vw, 5.25rem); margin: 0 0 1rem; }
+  h2 { font-size: clamp(1.9rem, 4.5vw, 2.75rem); margin: 2.75rem 0 1rem; color: var(--amber); }
   h3 { font-size: 1.2rem; margin: 1.5rem 0 .5rem; }
-  .hero { padding: 3rem 0 1.5rem; }
-  .hero p.lede { font-size: 1.25rem; max-width: 40rem; margin: 0 0 1.5rem; }
+  .page-top { margin-top: 2.5rem; }
 
-  .btn { display: inline-block; font: 700 1.0625rem/1.2 var(--font-body); padding: .8rem 1.25rem; min-height: 44px;
-         border: 2px solid var(--ink); border-radius: var(--radius); background: var(--red); color: #fff; text-decoration: none; cursor: pointer; }
-  .btn:hover { background: var(--red-dark); color: #fff; }
-  .btn.secondary { background: var(--paper); color: var(--ink); }
-  .btn.secondary:hover { background: var(--board-dark); color: var(--ink); }
-  .btn.small { padding: .5rem .9rem; font-size: 1rem; }
-  .btn[disabled] { opacity: .6; cursor: wait; }
+  /* buttons */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; font: 700 1.0625rem/1.2 var(--font-body); padding: .8rem 1.3rem; min-height: 48px;
+         border: 2px solid var(--amber); border-radius: 10px; background: var(--amber); color: var(--bg); text-decoration: none; cursor: pointer; }
+  .btn:hover { background: #ffc673; border-color: #ffc673; color: var(--bg); }
+  .btn.secondary { background: transparent; color: var(--ink); border-color: var(--field-line); }
+  .btn.secondary:hover { border-color: var(--ink); color: var(--ink); }
+  .btn.small { padding: .55rem 1rem; min-height: 44px; font-size: 1rem; }
+  .btn[disabled] { opacity: .65; cursor: wait; }
 
-  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin: 2rem 0 0; padding: 0; list-style: none; counter-reset: s; }
-  .steps li { background: var(--paper); border: 2px solid var(--ink); padding: 1rem 1.1rem; counter-increment: s; }
-  .steps li::before { content: counter(s); font-family: var(--font-head); font-size: 2rem; color: var(--red); display: block; line-height: 1; margin-bottom: .25rem; }
+  /* hero */
+  .hero { padding: 2.5rem 0 1rem; }
+  .hero-grid { display: grid; gap: 2rem; align-items: center; }
+  @media (min-width: 60rem) { .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); } }
+  .hero .eyebrow { font: 600 .95rem/1.3 var(--font-mono); color: var(--teal); margin: 0 0 .75rem; }
+  .hero p.lede { font-size: 1.2rem; max-width: 36rem; margin: 0 0 1.5rem; }
+  .map { position: relative; border: 1px solid var(--line); border-radius: var(--radius); background: var(--mapbg); aspect-ratio: 360 / 160; min-height: 190px; overflow: hidden; margin: 0; }
+  .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1rem; margin: 2.25rem 0 0; padding: 0; list-style: none; counter-reset: s; }
+  .steps li { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.2rem; counter-increment: s; }
+  .steps li::before { content: "0" counter(s); display: block; font: 600 .95rem/1 var(--font-mono); color: var(--teal); margin-bottom: .5rem; }
+  .steps strong { display: block; font-size: 1.1rem; margin-bottom: .2rem; }
 
+  /* board */
   .filters { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin: 0 0 1.25rem; }
-  .filters .field { margin: 0; }
-  .count { margin: 0 0 1rem; color: var(--ink-soft); }
+  .filters .field { margin: 0; flex: 1 1 14rem; max-width: 24rem; }
+  .filters .field.sign { flex: 0 1 12rem; }
+  .count { margin: 0 0 1rem; color: var(--muted); }
+  .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr)); gap: 1.25rem; }
 
-  .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(16.5rem, 1fr)); gap: 2rem 1.5rem; padding: 0 0 3rem; }
-  .poster { position: relative; background: var(--paper); border: 1px solid var(--line); box-shadow: 0 2px 0 rgba(0,0,0,.08), 0 10px 18px -10px rgba(0,0,0,.35);
-            padding: 1.75rem 1.25rem 0; display: flex; flex-direction: column; transform: rotate(var(--tilt, 0deg)); transition: transform .15s ease; }
-  .poster:hover, .poster:focus-within { transform: rotate(0deg) translateY(-2px); }
-  .poster .pin { position: absolute; top: .55rem; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--red); box-shadow: inset -2px -2px 0 rgba(0,0,0,.25); }
-  .poster .missing { font-family: var(--font-head); font-size: 2.6rem; line-height: 1; color: var(--red); text-align: center; letter-spacing: .04em; margin: 0; }
-  .poster h3 { font-size: 1.35rem; text-align: center; margin: .15rem 0 .75rem; }
-  .poster .seen { text-align: center; margin: 0 0 .75rem; }
-  .poster .seen strong { display: block; font-size: 1.2rem; }
-  .poster dl { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem .75rem; margin: 0 0 .75rem; padding: .75rem 0; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
-  .poster dt { font-size: .85rem; color: var(--ink-soft); }
-  .poster dd { margin: 0; font-weight: 700; }
-  .poster .connected { font-size: .95rem; margin: 0 0 .75rem; }
-  .poster blockquote { margin: 0 0 .75rem; font-style: italic; border-left: 3px solid var(--red); padding-left: .6rem; overflow-wrap: anywhere; }
-  .poster .byline { font-size: .875rem; color: var(--ink-soft); margin: auto 0 .75rem; }
-  .poster .tabs { display: flex; margin: 0 -1.25rem; border-top: 2px dashed var(--line); }
-  .poster .tabs a { flex: 1; text-align: center; padding: .7rem .5rem; font-weight: 700; color: var(--ink); text-decoration: none; min-height: 44px; }
-  .poster .tabs a:hover { background: var(--board); text-decoration: underline; }
-  .stamp { position: absolute; top: 3.5rem; right: .5rem; transform: rotate(12deg); border: 3px solid var(--green); color: var(--green); font-family: var(--font-head); font-size: 1.6rem; padding: 0 .4rem; background: rgba(255,253,247,.85); }
+  /* transmission card */
+  .tx { position: relative; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.25rem 0; overflow: hidden; }
+  .tx.found { border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal) inset; }
+  .tx .wave { display: block; width: 100%; height: 36px; margin: 0 0 .6rem; }
+  .tx .k { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; margin: 0 0 .4rem; font: 600 .9rem/1.3 var(--font-mono); color: var(--teal); }
+  .tx h3 { font-size: 1.75rem; margin: 0 0 .6rem; }
+  .tx .near { margin: 0 0 .8rem; }
+  .tx .near strong { color: var(--amber); }
+  .tx dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem .9rem; margin: 0 0 .8rem; padding: .75rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .tx dt { font-size: .875rem; color: var(--muted); }
+  .tx dd { margin: 0; font-weight: 700; }
+  .tx .conn { margin: 0 0 .8rem; font-size: 1rem; }
+  .tx blockquote { margin: 0 0 .8rem; padding-left: .75rem; border-left: 3px solid var(--teal); font-style: italic; overflow-wrap: anywhere; }
+  .tx .byline { margin: auto 0 .9rem; font-size: .9rem; color: var(--muted); }
+  .tx .badge { display: inline-block; align-self: flex-start; margin: 0 0 .75rem; padding: .3rem .6rem; border: 2px solid var(--teal); border-radius: 8px; font: 800 1.15rem/1 var(--font-display); text-transform: uppercase; color: var(--teal); }
+  .tx .answer { display: block; margin: 0 -1.25rem; padding: .85rem 1.25rem; border-top: 1px dashed var(--line); font-weight: 700; color: var(--amber); text-decoration: none; min-height: 48px; }
+  .tx .answer:hover { background: var(--panel-2); text-decoration: underline; }
+  .tx .answer::after { content: " →"; }
+  .tx .end-pad { height: .4rem; }
 
-  .panel { background: var(--paper); border: 2px solid var(--ink); padding: 1.25rem; margin: 0 0 1.5rem; }
-  .panel.alert { border-color: var(--red); }
-  .panel.good { border-color: var(--green); }
-  fieldset { border: 2px solid var(--ink); background: var(--paper); padding: 1rem 1.25rem 1.25rem; margin: 0 0 1.5rem; min-width: 0; }
-  legend { font-family: var(--font-head); font-size: 1.5rem; text-transform: uppercase; padding: 0 .4rem; }
-  .vis { display: inline-block; font: 700 .8rem/1 var(--font-body); padding: .3rem .5rem; border-radius: 999px; vertical-align: middle; margin-left: .25rem; text-transform: none; letter-spacing: 0; }
-  .vis.public { background: #dff0e5; color: #14502b; }
-  .vis.private { background: #f6dcd9; color: var(--red-dark); }
+  /* panels, forms */
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem; margin: 0 0 1.5rem; }
+  .panel.alert { border-color: var(--amber); }
+  .panel.good { border-color: var(--teal); }
+  .panel h2, .panel h3 { margin-top: 0; }
+  fieldset { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); padding: 1.1rem 1.25rem 1.35rem; margin: 0 0 1.5rem; }
+  legend { padding: 0 .4rem; }
+  legend.big { font-size: 1.6rem; }
+  fieldset.plain { border: 0; padding: 0; margin: 1rem 0 0; background: none; }
+  fieldset.plain legend { padding: 0; font-weight: 700; }
+  .vis { display: inline-block; font: 600 .8rem/1 var(--font-mono); padding: .35rem .55rem; border-radius: 999px; vertical-align: middle; margin-left: .35rem; text-transform: none; letter-spacing: 0; }
+  .vis.public { background: var(--teal); color: var(--bg); }
+  .vis.private { border: 1px solid var(--amber); color: var(--amber); }
   .field { margin: 1rem 0 0; }
   .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0 1rem; }
   label, .label { display: block; font-weight: 700; margin-bottom: .3rem; }
-  .hint { display: block; font-size: .95rem; color: var(--ink-soft); margin: -.1rem 0 .4rem; }
+  .hint { display: block; font-size: .95rem; color: var(--muted); margin: -.1rem 0 .45rem; }
+  p.hint { margin: 0 0 .25rem; }
   input[type=text], input[type=number], input[type=email], select, textarea {
-    width: 100%; font: inherit; color: var(--ink); background: #fff; border: 2px solid var(--ink-soft); border-radius: var(--radius); padding: .6rem .7rem; min-height: 44px; }
-  textarea { min-height: 5rem; resize: vertical; }
-  input:focus-visible, select:focus-visible, textarea:focus-visible { border-color: var(--focus); }
-  input[aria-invalid=true], select[aria-invalid=true] { border-color: var(--red); }
-  .check { display: flex; gap: .6rem; align-items: flex-start; margin: 1rem 0 0; font-weight: 400; }
-  .check input { width: 1.4rem; height: 1.4rem; margin: .1rem 0 0; flex: none; accent-color: var(--red); }
-  .errors { border: 3px solid var(--red); background: var(--paper); padding: 1rem 1.25rem; margin: 0 0 1.5rem; }
-  .errors h2 { margin: 0 0 .5rem; font-size: 1.5rem; color: var(--red); }
+    width: 100%; font: inherit; color: var(--ink); background: var(--panel-2); border: 2px solid var(--field-line); border-radius: 10px; padding: .6rem .75rem; min-height: 48px; }
+  select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+           background-position: calc(100% - 20px) 55%, calc(100% - 14px) 55%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 2.25rem; }
+  textarea { min-height: 5.5rem; resize: vertical; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { border-color: var(--ink); }
+  input[aria-invalid=true], select[aria-invalid=true] { border-color: var(--error); }
+  .check { display: flex; gap: .65rem; align-items: flex-start; margin: 1rem 0 0; font-weight: 400; }
+  .check input { width: 1.4rem; height: 1.4rem; margin: .1rem 0 0; flex: none; accent-color: var(--amber); }
+  .errors { border: 2px solid var(--error); border-radius: var(--radius); background: var(--panel); padding: 1rem 1.25rem; margin: 0 0 1.5rem; }
+  .errors h2 { margin: 0 0 .5rem; font-size: 1.6rem; color: var(--error); }
   .errors ul { margin: 0; padding-left: 1.2rem; }
-  .field-error { color: var(--red-dark); font-weight: 700; margin: .3rem 0 0; }
+  .errors a { color: var(--ink); }
+  .field-error { color: var(--error); font-weight: 700; margin: .35rem 0 0; }
 
+  /* status page */
   .linkbox { display: flex; gap: .5rem; flex-wrap: wrap; margin: .75rem 0; }
-  .linkbox input { flex: 1 1 18rem; font-family: ui-monospace, Menlo, monospace; font-size: .9rem; }
-  .match { display: grid; grid-template-columns: minmax(15rem, 20rem) 1fr; gap: 1.5rem; align-items: start; margin: 0 0 2rem; }
-  @media (max-width: 40rem) { .match { grid-template-columns: 1fr; } }
+  .linkbox input { flex: 1 1 18rem; font-family: var(--font-mono); font-size: .9rem; }
+  .match { display: grid; grid-template-columns: minmax(16rem, 22rem) 1fr; gap: 1.5rem; align-items: start; margin: 0 0 2rem; }
+  @media (max-width: 44rem) { .match { grid-template-columns: minmax(0, 1fr); } }
   .song { font-size: 1.25rem; font-weight: 700; }
   .actions { display: flex; gap: .75rem; flex-wrap: wrap; margin: 1rem 0 0; }
-  .muted { color: var(--ink-soft); }
-  .contact { font-size: 1.25rem; font-weight: 700; overflow-wrap: anywhere; background: #dff0e5; padding: .5rem .75rem; display: inline-block; }
+  .contact { font-size: 1.25rem; font-weight: 700; overflow-wrap: anywhere; background: var(--panel-2); border: 1px solid var(--teal); border-radius: 10px; padding: .55rem .8rem; display: inline-block; }
+  .strength { font: 600 .95rem/1.3 var(--font-mono); color: var(--teal); margin: 0 0 .25rem; }
 
-  footer.site { border-top: 2px solid var(--ink); background: var(--paper); padding: 1.5rem 0 2rem; font-size: .95rem; }
-  footer.site p { margin: .25rem 0; }
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .hp { position: absolute; left: -9999px; }
-
+  /* motion: slow rings and a moving thread, all stopped for reduced motion */
+  .ring { transform-box: fill-box; transform-origin: center; animation: ping 3.2s ease-out infinite; }
+  .flow { stroke-dasharray: 6 10; animation: flow 9s linear infinite; }
+  @keyframes ping { 0% { transform: scale(.6); opacity: .85; } 100% { transform: scale(2.6); opacity: 0; } }
+  @keyframes flow { to { stroke-dashoffset: -160; } }
   @media (prefers-reduced-motion: reduce) {
-    .poster, .poster:hover, .poster:focus-within { transition: none; transform: none; }
+    .ring, .flow { animation: none !important; }
+    .ring { opacity: .35; transform: scale(1.6); }
   }
 </style>
 </head>
@@ -137,13 +177,16 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site">
   <div class="wrap">
-    <a class="logo" href="#/">Have you seen my <span>audio twin?</span></a>
+    <a class="logo" href="#/" aria-label="Have you seen my twin? Home">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="#46dcc4" stroke-width="3" opacity=".7"/><circle cx="32" cy="32" r="15" fill="none" stroke="#ffb347" stroke-width="3.5"/><circle cx="32" cy="32" r="7" fill="#ffb347"/></svg>
+      <span aria-hidden="true"><span style="color:var(--ink)">Have you seen my</span> twin?</span>
+    </a>
     <nav aria-label="Main">
       <ul>
-        <li><a href="#/">The board</a></li>
-        <li><a href="#/post">Put up a poster</a></li>
-        <li id="nav-mine" hidden><a href="#/mine">My posters</a></li>
-        <li><a href="#/privacy">Privacy</a></li>
+        <li><a href="#/" data-nav="board">Signals</a></li>
+        <li><a href="#/post" data-nav="post">Broadcast</a></li>
+        <li id="nav-mine" hidden><a href="#/mine" data-nav="mine">My broadcasts</a></li>
+        <li><a href="#/privacy" data-nav="privacy">Privacy</a></li>
       </ul>
     </nav>
   </div>
@@ -151,8 +194,8 @@
 <main id="main" tabindex="-1"></main>
 <footer class="site">
   <div class="wrap">
-    <p>A fan-made lost-and-found board. Not affiliated with or endorsed by Spotify. Wrapped and Audio Twin are Spotify's.</p>
-    <p>For over-18s only. <a href="#/privacy">How we handle your details</a>.</p>
+    <p>A fan-made board for Wrapped audio twins. Not affiliated with or endorsed by Spotify. Wrapped and Audio Twin are Spotify's.</p>
+    <p>For over-18s only. <a href="#/privacy">How we handle your details</a> · <a href="mailto:hello@haveyouseenmytwin.com">hello@haveyouseenmytwin.com</a></p>
   </div>
 </footer>
 
@@ -210,6 +253,14 @@
     }
     return el;
   }
+  // Build an SVG from markup we generate ourselves (never from user text).
+  function svgEl(markup, attrs = {}) {
+    const wrap = document.createElement('div');
+    wrap.innerHTML = markup;
+    const s = wrap.firstElementChild;
+    for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
+    return s;
+  }
 
   function monthYear(d) {
     if (!d) return null;
@@ -222,41 +273,79 @@
     if (s < 86400) return `${Math.round(s / 3600)} hr ago`;
     return `${Math.round(s / 86400)} days ago`;
   }
-  function tilt(id) {
-    let n = 0; for (const c of id) n = (n * 31 + c.charCodeAt(0)) % 997;
-    return `--tilt:${((n % 5) - 2) * 0.6}deg`;
+  function hash(str) { let n = 2166136261; for (const c of str) { n ^= c.charCodeAt(0); n = Math.imul(n, 16777619); } return n >>> 0; }
+  function freq(id) { return `${(87.5 + (hash(id) % 206) / 10).toFixed(1)} MHz`; }
+  function rng(seed) { let s = seed % 2147483647 || 1; return () => (s = s * 16807 % 2147483647) / 2147483647; }
+  function wave(id) {
+    const r = rng(hash(id)); let d = 'M0 18';
+    for (let x = 4; x <= 400; x += 4) { const amp = 3 + r() * 13 * Math.sin(x / 400 * Math.PI); d += ` L${x} ${(18 + (r() - .5) * 2 * amp).toFixed(1)}`; }
+    return svgEl(`<svg class="wave" viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="${d}" fill="none" stroke="#46dcc4" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`);
   }
-  function setPage(title, nodes) {
+  function setPage(title, nodes, navKey) {
     document.title = title ? `${title} · Have You Seen My Audio Twin?` : 'Have You Seen My Audio Twin?';
+    document.querySelectorAll('[data-nav]').forEach(a => a.toggleAttribute('aria-current', a.dataset.nav === navKey) && a.setAttribute('aria-current', 'page'));
     main.replaceChildren(...[].concat(nodes));
   }
   function focusMain() { main.focus({ preventScroll: true }); window.scrollTo(0, 0); }
   function myLink(token) { return `${location.origin}${location.pathname}#/me/${token}`; }
 
-  // ---------- poster ----------
-  function poster(p, opts = {}) {
+  // ---------- world map (decorative) ----------
+  const LAND = [[0,[[16,22],[24,31],[39,40],[46,47],[55,56]]],[1,[[12,20],[22,31],[47,47],[54,58],[64,64]]],[2,[[3,19],[21,22],[25,30],[39,71]]],[3,[[3,17],[20,22],[26,27],[31,32],[37,71]]],[4,[[9,16],[20,23],[35,35],[37,38],[40,68]]],[5,[[11,24],[34,64]]],[6,[[11,23],[35,41],[44,62],[64,64]]],[7,[[11,20],[34,35],[39,61],[64,64]]],[8,[[12,19],[34,60],[62,62]]],[9,[[13,16],[19,19],[33,47],[49,60]]],[10,[[15,18],[20,20],[32,47],[50,57]]],[11,[[17,19],[32,45],[50,51],[55,57],[60,60]]],[12,[[20,23],[33,46],[52,52],[56,56],[61,61]]],[13,[[20,26],[38,44],[55,59]]],[14,[[20,28],[38,43],[57,65]]],[15,[[20,28],[38,43],[58,64]]],[16,[[21,28],[38,43],[45,46],[61,65]]],[17,[[22,27],[38,42],[44,45],[58,66]]],[18,[[22,26],[39,42],[58,66]]],[19,[[21,25],[39,41],[59,66]]],[20,[[21,24],[64,65],[71,71]]],[21,[[21,23],[69,70]]],[22,[[21,22]]]];
+  const NODES = [[-74, 40.7], [-3.2, 55.9], [-46.6, -23.5], [3.4, 6.5], [127, 37.6], [145, -37.8], [72.9, 19.1], [-99.1, 19.4], [28, -26.2]];
+  function drawMap(svg) {
+    const box = svg.getBoundingClientRect(), W = Math.round(box.width), H = Math.round(box.height); if (!W || !H) return;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const P = (lon, lat) => [(lon + 180) / 360 * W, (84 - lat) / 138 * H];
+    const dx = W / 72, dy = H / 23, r = Math.max(1, Math.min(dx, dy) * .22);
+    const rand = rng(7);
+    const wob = (a, b) => { const c1 = [a[0] + (b[0] - a[0]) * .33 + (rand() - .5) * 60, a[1] + (b[1] - a[1]) * .33 + (rand() - .5) * 60], c2 = [a[0] + (b[0] - a[0]) * .66 + (rand() - .5) * 60, a[1] + (b[1] - a[1]) * .66 + (rand() - .5) * 60];
+      return `M${a[0].toFixed(1)} ${a[1].toFixed(1)} C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`; };
+    const o = [`<defs><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0"/></filter></defs><rect width="${W}" height="${H}" filter="url(#grain)"/>`];
+    let dots = ''; for (const [row, spans] of LAND) for (const [c0, c1] of spans) for (let c = c0; c <= c1; c++) dots += `<circle cx="${((c + .5) * dx).toFixed(1)}" cy="${((row + .5) * dy).toFixed(1)}" r="${r.toFixed(1)}"/>`;
+    o.push(`<g fill="#2c4a73">${dots}</g>`);
+    const pts = NODES.map(([lon, lat]) => P(lon, lat));
+    let threads = ''; pts.forEach((a, i) => pts.forEach((b, j) => { if (j > i && !(i === 0 && j === 1) && (j - i) % 3 !== 0) threads += `<path d="${wob(a, b)}"/>`; }));
+    o.push(`<g fill="none" stroke="#46dcc4" stroke-opacity=".18" stroke-width="1.1">${threads}</g>`);
+    const lit = wob(pts[0], pts[1]);
+    o.push(`<path d="${lit}" fill="none" stroke="#ffb347" stroke-opacity=".28" stroke-width="7"/><path class="flow" d="${lit}" fill="none" stroke="#46dcc4" stroke-width="2.5"/>`);
+    pts.forEach(([x, y], i) => o.push(`<circle class="ring" style="animation-delay:-${(i * .7).toFixed(1)}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="none" stroke="#ffb347" stroke-width="1.5"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i < 2 ? 5.5 : 4}" fill="#ffb347"/>`));
+    svg.innerHTML = o.join('');
+  }
+  let mapObserver;
+  function worldMap() {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+    const fig = h('figure', { class: 'map', 'aria-hidden': 'true' }, svg);
+    mapObserver?.disconnect();
+    mapObserver = new ResizeObserver(() => drawMap(svg));
+    mapObserver.observe(svg);
+    return fig;
+  }
+
+  // ---------- transmission card ----------
+  function card(p, opts = {}) {
     const headingId = `p-${p.id}`;
     const facts = [
       ['Age', p.twin_age],
       ['Star sign', p.twin_sign],
-      ['Usually listens', p.twin_listens],
-      ['Joined Spotify', monthYear(p.twin_joined)]
+      ['On air', p.twin_listens],
+      ['On Spotify since', monthYear(p.twin_joined)]
     ].filter(([, v]) => v);
     const conn = [];
     if (p.artist_one && p.artist_two) conn.push(h('span', {}, 'Jumps from ', h('strong', {}, p.artist_one), ' to ', h('strong', {}, p.artist_two), '. '));
     if (p.shared_count != null) conn.push(h('span', {}, h('strong', {}, p.shared_count), ' top artists in common.'));
-    return h('article', { class: 'poster', style: tilt(p.id), 'aria-labelledby': headingId },
-      h('span', { class: 'pin', 'aria-hidden': 'true' }),
-      h('p', { class: 'missing', 'aria-hidden': 'true' }, 'Missing'),
-      h('h3', { id: headingId }, h('span', { class: 'sr-only' }, 'Missing: '), opts.title || 'Audio twin'),
-      p.found ? h('p', { class: 'stamp' }, 'Found') : null,
-      h('p', { class: 'seen' }, 'Last seen near', h('strong', {}, `${p.twin_city}, ${p.twin_country}`)),
+    return h('article', { class: `tx${p.found ? ' found' : ''}`, 'aria-labelledby': headingId },
+      wave(p.id),
+      h('p', { class: 'k' }, h('span', {}, 'Transmission'), h('span', {}, freq(p.id))),
+      h('h3', { id: headingId }, opts.title || `Calling a listener near ${p.twin_city}`),
+      p.found ? h('p', { class: 'badge' }, 'Contact made') : null,
+      h('p', { class: 'near' }, 'Looking for someone near ', h('strong', {}, `${p.twin_city}, ${p.twin_country}`)),
       h('dl', {}, facts.map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, v)))),
-      conn.length ? h('p', { class: 'connected' }, conn) : null,
+      conn.length ? h('p', { class: 'conn' }, conn) : null,
       p.message ? h('blockquote', {}, p.message) : null,
-      h('p', { class: 'byline' }, `Posted ${p.nickname ? 'by ' + p.nickname + ' ' : ''}${ago(p.created_at)}`),
-      opts.noTabs ? h('div', { style: 'height:.5rem' }) :
-        h('div', { class: 'tabs' }, h('a', { href: `#/post?me=${p.id}` }, 'Is this you? ', h('span', { class: 'sr-only' }, `(${p.twin_city}, ${p.twin_age}, ${p.twin_sign}) `), 'Post your card'))
+      h('p', { class: 'byline' }, `Broadcast ${p.nickname ? 'by ' + p.nickname + ' ' : ''}${ago(p.created_at)}`),
+      (opts.noCta || p.found) ? h('div', { class: 'end-pad' }) :
+        h('a', { class: 'answer', href: `#/post?me=${p.id}` }, 'Is this you? Answer the signal', h('span', { class: 'sr-only' }, ` (listener near ${p.twin_city}, ${p.twin_age}, ${p.twin_sign})`))
     );
   }
 
@@ -268,23 +357,27 @@
   }
 
   async function renderBoard() {
-    const hero = h('section', { class: 'hero' },
+    const hero = h('section', { class: 'hero', 'aria-labelledby': 'hero-h' },
       h('div', { class: 'wrap' },
-        h('h1', {}, 'Have you seen my audio twin?'),
-        h('p', { class: 'lede' }, 'Wrapped matched you with a stranger somewhere else in the world who listens like you. You can\'t message them. So put up a poster here, and wait for your twin to put up theirs.'),
-        h('a', { class: 'btn', href: '#/post' }, 'Put up a poster'),
+        h('div', { class: 'hero-grid' },
+          h('div', {},
+            h('p', { class: 'eyebrow' }, 'For Wrapped audio twins'),
+            h('h1', { id: 'hero-h' }, 'Is anyone out there?'),
+            h('p', { class: 'lede' }, 'Wrapped paired you with a listener somewhere else in the world, and you can\'t message them. Broadcast your twin\'s card here, and listen for theirs.'),
+            h('a', { class: 'btn', href: '#/post' }, 'Broadcast your twin\'s card')),
+          worldMap()),
         h('ol', { class: 'steps' },
-          h('li', {}, h('strong', {}, 'Post your twin\'s card. '), 'City, age, star sign and the rest go on a public poster. Your own details stay private.'),
-          h('li', {}, h('strong', {}, 'We look both ways. '), 'You match when your card describes them and their card describes you.'),
-          h('li', {}, h('strong', {}, 'Prove it with a song. '), 'Each of you checks the song Spotify showed the other "from your twin\'s library". Two yeses and you swap contacts.')
+          h('li', {}, h('strong', {}, 'Broadcast their card'), 'Your twin\'s city, age, star sign and the rest go out on the board. Your own details stay private.'),
+          h('li', {}, h('strong', {}, 'We listen both ways'), 'You match when your card describes them and their card describes you.'),
+          h('li', {}, h('strong', {}, 'Prove it with a song'), 'Each of you checks the song Spotify showed the other from their twin\'s library. Two yeses and contact is made.')
         )
       ));
-    const listWrap = h('div', { class: 'wrap' }, h('h2', { id: 'board-h' }, 'The board'), h('p', { role: 'status' }, 'Loading posters…'));
-    setPage(null, [hero, h('section', { 'aria-labelledby': 'board-h' }, listWrap)]);
+    const listWrap = h('div', { class: 'wrap' }, h('h2', { id: 'board-h' }, 'Signals on air'), h('p', { role: 'status' }, 'Tuning in…'));
+    setPage(null, [hero, h('section', { 'aria-labelledby': 'board-h' }, listWrap)], 'board');
 
     let posts;
     try { posts = await loadBoard(true); }
-    catch (e) { listWrap.replaceChildren(h('h2', { id: 'board-h' }, 'The board'), h('p', { class: 'panel alert', role: 'alert' }, `The board wouldn't load (${e.message}). Try refreshing.`)); return; }
+    catch (e) { listWrap.replaceChildren(h('h2', { id: 'board-h' }, 'Signals on air'), h('p', { class: 'panel alert', role: 'alert' }, `The board wouldn't load (${e.message}). Try refreshing.`)); return; }
 
     const q = h('input', { type: 'text', id: 'f-q', autocomplete: 'off' });
     const sign = h('select', { id: 'f-sign' }, h('option', { value: '' }, 'Any'), SIGNS.map(s => h('option', {}, s)));
@@ -294,16 +387,16 @@
       const term = q.value.trim().toLowerCase();
       const list = posts.filter(p => (!sign.value || p.twin_sign === sign.value) &&
         (!term || [p.twin_city, p.twin_country, p.artist_one, p.artist_two, p.twin_age].join(' ').toLowerCase().includes(term)));
-      count.textContent = posts.length === 0 ? '' : `Showing ${list.length} of ${posts.length} poster${posts.length === 1 ? '' : 's'}.`;
-      grid.replaceChildren(...(list.length ? list.map(p => poster(p)) :
-        [h('p', { class: 'panel' }, posts.length ? 'No posters match that search.' : 'The board is empty. Be the first to put up a poster.')]));
+      count.textContent = posts.length === 0 ? '' : `Showing ${list.length} of ${posts.length} signal${posts.length === 1 ? '' : 's'}.`;
+      grid.replaceChildren(...(list.length ? list.map(p => card(p)) :
+        [h('p', { class: 'panel' }, posts.length ? 'No signals match that search.' : 'No signals yet. Be the first to broadcast.')]));
     }
     q.addEventListener('input', draw); sign.addEventListener('change', draw);
     listWrap.replaceChildren(
-      h('h2', { id: 'board-h' }, 'The board'),
-      h('div', { class: 'filters', role: 'search', 'aria-label': 'Filter posters' },
+      h('h2', { id: 'board-h' }, 'Signals on air'),
+      h('div', { class: 'filters', role: 'search', 'aria-label': 'Filter signals' },
         h('div', { class: 'field' }, h('label', { for: 'f-q' }, 'Search city, country, age or artist'), q),
-        h('div', { class: 'field' }, h('label', { for: 'f-sign' }, 'Star sign'), sign)),
+        h('div', { class: 'field sign' }, h('label', { for: 'f-sign' }, 'Star sign'), sign)),
       count, grid);
     draw();
   }
@@ -321,8 +414,8 @@
   const yearOpts = () => { const ys = []; for (let y = new Date().getFullYear(); y >= 2006; y--) ys.push(String(y)); return ys; };
   const monthOpts = () => MONTHS.map((m, i) => [String(i + 1).padStart(2, '0'), m]);
   function joinedPair(prefix, label, hint, required) {
-    return h('fieldset', { class: 'nested', style: 'border:0;padding:0;margin:1rem 0 0;background:none' },
-      h('legend', { class: 'label', style: 'font:700 1.0625rem var(--font-body);text-transform:none;padding:0' }, label),
+    return h('fieldset', { class: 'plain' },
+      h('legend', {}, label),
       hint ? h('span', { class: 'hint' }, hint) : null,
       h('div', { class: 'row' },
         field(`${prefix}_month`, 'Month', select(`${prefix}_month`, monthOpts(), required ? { required: true } : {})),
@@ -337,7 +430,7 @@
     const errorsBox = h('div', { tabindex: '-1' });
     const form = h('form', { novalidate: true, id: 'post-form' },
       h('fieldset', {},
-        h('legend', {}, 'Your twin ', h('span', { class: 'vis public' }, 'Public poster')),
+        h('legend', { class: 'big' }, 'Your twin\'s card ', h('span', { class: 'vis public' }, 'Broadcast publicly')),
         h('p', { class: 'hint' }, 'Copy these from your "My Audio Twin" card in Wrapped.'),
         h('div', { class: 'row' },
           field('twin_city', 'Located close to (city)', text('twin_city', { required: true, maxlength: 80, autocomplete: 'off' })),
@@ -350,25 +443,25 @@
         joinedPair('twin_joined', 'Joined Spotify', null, true)
       ),
       h('fieldset', {},
-        h('legend', {}, 'How you\'re connected ', h('span', { class: 'vis public' }, 'Public poster')),
+        h('legend', { class: 'big' }, 'How you\'re connected ', h('span', { class: 'vis public' }, 'Broadcast publicly')),
         h('p', { class: 'hint' }, 'From the "How We\'re Connected" card. Optional, but it helps your twin recognise you.'),
         h('div', { class: 'row' },
           field('artist_one', 'We both jump from (artist)', text('artist_one', { maxlength: 80 })),
           field('artist_two', 'to (artist)', text('artist_two', { maxlength: 80 }))),
         field('shared_count', 'Top artists in common', h('input', { type: 'number', name: 'shared_count', inputmode: 'numeric', min: 0, max: 100 }), 'The number in "We overlap with … of the same top artists".'),
-        field('message', 'A message for your twin (optional)', h('textarea', { name: 'message', maxlength: 280 }), 'Up to 280 characters. Don\'t include contact details here: they go on the public poster.'),
-        field('nickname', 'Name to show on your poster (optional)', text('nickname', { maxlength: 40, autocomplete: 'nickname' }), 'A first name or nickname is plenty.')
+        field('message', 'A message for your twin (optional)', h('textarea', { name: 'message', maxlength: 280 }), 'Up to 280 characters. Don\'t include contact details here: everyone can read it.'),
+        field('nickname', 'Name to show on your broadcast (optional)', text('nickname', { maxlength: 40, autocomplete: 'nickname' }), 'A first name or nickname is plenty.')
       ),
       h('fieldset', {},
-        h('legend', {}, 'From your twin\'s library ', h('span', { class: 'vis private' }, 'Private')),
+        h('legend', { class: 'big' }, 'The proof song ', h('span', { class: 'vis private' }, 'Private')),
         h('p', { class: 'hint' }, 'The song Spotify showed you "from your twin\'s library". It\'s the proof: your twin will be asked if they really played it. Keep it out of any screenshots you share.'),
         h('div', { class: 'row' },
           field('song_title', 'Song title', text('song_title', { required: true, maxlength: 120, autocomplete: 'off' })),
           field('song_artist', 'Artist', text('song_artist', { required: true, maxlength: 120, autocomplete: 'off' })))
       ),
       h('fieldset', {},
-        h('legend', {}, 'About you ', h('span', { class: 'vis private' }, 'Private')),
-        h('p', { class: 'hint' }, 'Never shown on the board. We only use it to check whether another poster describes you.'),
+        h('legend', { class: 'big' }, 'About you ', h('span', { class: 'vis private' }, 'Private')),
+        h('p', { class: 'hint' }, 'Never shown on the board. We only use it to check whether another card describes you.'),
         h('div', { class: 'row' },
           field('my_country', 'Your country', select('my_country', COUNTRIES, { required: true, autocomplete: 'country-name' })),
           field('my_city', 'Nearest city (optional)', text('my_city', { maxlength: 80 }), 'The nearest big city, as Spotify might put it.')),
@@ -380,18 +473,18 @@
         joinedPair('my_joined', 'When you joined Spotify (optional)', 'If you know it. Your twin\'s card shows this, so it sharpens the match.', false)
       ),
       h('fieldset', {},
-        h('legend', {}, 'How your twin can reach you ', h('span', { class: 'vis private' }, 'Private')),
+        h('legend', { class: 'big' }, 'Reaching you ', h('span', { class: 'vis private' }, 'Private')),
         field('contact', 'Email or social handle', text('contact', { required: true, maxlength: 120, autocomplete: 'off' }), 'Only shown to your twin, and only after you\'ve both confirmed each other\'s song.'),
-        field('alert_email', 'Email me when a possible twin turns up (optional)', h('input', { type: 'email', name: 'alert_email', maxlength: 254, autocomplete: 'email', spellcheck: 'false' }), 'We\'ll only email you about your poster: a possible match, their answer to the song check, and when you\'ve found each other. Never shown to anyone.'),
+        field('alert_email', 'Email me when someone answers (optional)', h('input', { type: 'email', name: 'alert_email', maxlength: 254, autocomplete: 'email', spellcheck: 'false' }), 'We\'ll only email you about your broadcast: a possible twin, their answer to the song check, and when contact is made. Never shown to anyone.'),
         h('div', { class: 'hp', 'aria-hidden': 'true' }, h('label', { for: 'website' }, 'Leave this empty'), h('input', { type: 'text', id: 'website', name: 'website', tabindex: '-1', autocomplete: 'off' })),
         h('label', { class: 'check', for: 'adult' }, h('input', { type: 'checkbox', id: 'adult', name: 'adult', required: true }), h('span', {}, 'I\'m 18 or over.')),
         h('label', { class: 'check', for: 'agree' }, h('input', { type: 'checkbox', id: 'agree', name: 'agree', required: true }), h('span', {}, 'I\'ve read ', h('a', { href: '#/privacy', target: '_blank', rel: 'noopener' }, 'how my details are used (opens in a new tab)'), '.'))
       ),
-      h('button', { class: 'btn', type: 'submit' }, 'Put up my poster')
+      h('button', { class: 'btn', type: 'submit' }, 'Start broadcasting')
     );
 
     if (pre) {
-      // "Is this you?" — their poster describes the visitor, so pre-fill "About you" and the shared connection.
+      // "Is this you?": their card describes the visitor, so pre-fill "About you" and the shared connection.
       const set = (n, v) => { if (v != null && form.elements[n]) form.elements[n].value = v; };
       set('my_country', pre.twin_country); set('my_city', pre.twin_city); set('my_age', pre.twin_age);
       set('my_sign', pre.twin_sign); set('my_listens', pre.twin_listens);
@@ -438,7 +531,7 @@
       if (f.website.value) return; // bot
 
       const btn = form.querySelector('button[type=submit]');
-      btn.disabled = true; btn.textContent = 'Putting it up…';
+      btn.disabled = true; btn.textContent = 'Going on air…';
       const val = n => String(f[n].value).trim();
       const payload = {
         nickname: val('nickname'), twin_city: val('twin_city'), twin_country: val('twin_country'), twin_age: +val('twin_age'),
@@ -454,28 +547,28 @@
         boardCache = null;
         location.hash = `#/me/${res.token}?new=1`;
       } catch (e) {
-        btn.disabled = false; btn.textContent = 'Put up my poster';
+        btn.disabled = false; btn.textContent = 'Start broadcasting';
         errorsBox.replaceChildren(h('div', { class: 'errors', role: 'alert' }, h('h2', {}, 'That didn\'t go through'), h('p', {}, `Please try again. (${e.message})`)));
         errorsBox.focus();
       }
     });
 
-    setPage('Put up a poster', h('div', { class: 'wrap narrow' },
-      h('h1', { style: 'margin-top:2.5rem' }, 'Put up a poster'),
-      pre ? h('p', { class: 'panel good' }, `You think the poster for ${pre.twin_city}, ${pre.twin_age}, ${pre.twin_sign} is you. We've filled in "About you" and the connection from it. Now add the details from your own Audio Twin card.`) :
+    setPage('Broadcast', h('div', { class: 'wrap narrow' },
+      h('h1', { class: 'page-top' }, 'Broadcast your twin\'s card'),
+      pre ? h('p', { class: 'panel good' }, `You think the signal from ${pre.twin_city}, ${pre.twin_age}, ${pre.twin_sign} is calling you. We've filled in "About you" and the connection from it. Now add the details from your own Audio Twin card.`) :
         h('p', {}, 'Have your Wrapped open. You\'ll need the "My Audio Twin", "How We\'re Connected" and "From your twin\'s library" cards. It takes about two minutes.'),
-      errorsBox, form));
+      errorsBox, form), 'post');
   }
 
   // ---------- my status ----------
   async function renderMe(token, params) {
-    setPage('Your poster', h('div', { class: 'wrap narrow' }, h('p', { role: 'status', style: 'margin-top:2.5rem' }, 'Checking for your twin…')));
+    setPage('Your broadcast', h('div', { class: 'wrap narrow' }, h('p', { role: 'status', class: 'page-top' }, 'Listening for replies…')), 'mine');
     let s;
     try { s = await rpc('get_status', { t: token }); }
     catch (e) { s = undefined; }
     if (!s) {
-      setPage('Poster not found', h('div', { class: 'wrap narrow' }, h('h1', { style: 'margin-top:2.5rem' }, 'Poster not found'),
-        h('p', {}, 'This link doesn\'t match a poster. It may have been taken down.'), h('a', { class: 'btn secondary', href: '#/' }, 'Back to the board')));
+      setPage('Broadcast not found', h('div', { class: 'wrap narrow' }, h('h1', { class: 'page-top' }, 'Broadcast not found'),
+        h('p', {}, 'This link doesn\'t match a broadcast. It may have been ended.'), h('a', { class: 'btn secondary', href: '#/' }, 'Back to the signals')), 'mine');
       return;
     }
     store.add({ token, label: `${s.post.twin_city}, ${s.post.twin_age}, ${s.post.twin_sign}`, at: Date.now() });
@@ -485,47 +578,47 @@
     const linkInput = h('input', { type: 'text', id: 'my-link', readonly: true, value: link });
     const copied = h('span', { role: 'status', 'aria-live': 'polite', class: 'muted' });
     const linkPanel = h('div', { class: `panel ${params.get('new') ? 'alert' : ''}` },
-      params.get('new') ? h('h2', { style: 'margin-top:0' }, 'Your poster is up. Save this link') : h('h2', { style: 'margin-top:0;font-size:1.5rem' }, 'Your private link'),
-      h('p', {}, 'This link is the only way back to your matches. Anyone with it can see them, so don\'t post it publicly. Bookmark it or email it to yourself.'),
+      params.get('new') ? h('h2', {}, 'You\'re on air. Save this link') : h('h2', { style: 'font-size:1.6rem' }, 'Your private link'),
+      h('p', {}, 'This link is the only way back to your replies. Anyone with it can see them, so don\'t post it publicly. Bookmark it or email it to yourself.'),
       h('label', { for: 'my-link' }, 'Your private link'),
       h('div', { class: 'linkbox' }, linkInput,
         h('button', { class: 'btn small secondary', type: 'button', onclick: async () => {
           try { await navigator.clipboard.writeText(link); copied.textContent = 'Copied.'; } catch { linkInput.select(); copied.textContent = 'Press Ctrl+C or Cmd+C to copy.'; }
         } }, 'Copy link'), copied));
 
-    const matchesSection = h('section', { 'aria-labelledby': 'm-h' }, h('h2', { id: 'm-h' }, 'Possible twins'));
+    const matchesSection = h('section', { 'aria-labelledby': 'm-h' }, h('h2', { id: 'm-h' }, 'Signals received'));
     if (!s.matches.length) {
-      matchesSection.append(h('p', { class: 'panel' }, 'No sign of them yet. Your poster is on the board, and we\'ll check every new poster against yours. Come back with your link in a day or two, and share the board so your twin sees it.'));
+      matchesSection.append(h('p', { class: 'panel' }, 'No reply yet. Your card is on air, and we check every new broadcast against yours. If you gave an alert email, we\'ll tell you when someone answers. Otherwise, come back with your link, and share the site so your twin hears about it.'));
     }
     for (const m of s.matches) matchesSection.append(matchBlock(token, m));
 
     const delBtn = h('button', { class: 'btn small secondary', type: 'button', onclick: async () => {
-      if (!confirm('Take your poster down? This deletes it and your details for good. It can\'t be undone.')) return;
+      if (!confirm('End your broadcast? This deletes your card and your details for good. It can\'t be undone.')) return;
       try { await rpc('delete_post', { t: token }); store.remove(token); boardCache = null; updateNav();
-        setPage('Poster taken down', h('div', { class: 'wrap narrow' }, h('h1', { style: 'margin-top:2.5rem' }, 'Poster taken down'), h('p', {}, 'Your poster and details have been deleted.'), h('a', { class: 'btn secondary', href: '#/' }, 'Back to the board')));
+        setPage('Broadcast ended', h('div', { class: 'wrap narrow' }, h('h1', { class: 'page-top' }, 'Broadcast ended'), h('p', {}, 'Your card and details have been deleted.'), h('a', { class: 'btn secondary', href: '#/' }, 'Back to the signals')), 'mine');
         focusMain();
       } catch (e) { alert(`That didn't work: ${e.message}`); }
-    } }, 'Take my poster down');
+    } }, 'End my broadcast');
 
-    setPage('Your poster', h('div', { class: 'wrap' },
-      h('h1', { style: 'margin-top:2.5rem' }, 'Your poster'),
+    setPage('Your broadcast', h('div', { class: 'wrap' },
+      h('h1', { class: 'page-top' }, 'Your broadcast'),
       h('div', { class: 'match' },
-        poster(Object.assign({}, s.post, { found: s.matches.some(m => m.i_confirmed && m.they_confirmed) }), { noTabs: true }),
+        card(Object.assign({}, s.post, { found: s.matches.some(m => m.i_confirmed && m.they_confirmed) }), { noCta: true }),
         h('div', {}, linkPanel,
-          h('p', {}, 'Your proof song: ', h('strong', {}, `"${s.song.title}" by ${s.song.artist}`), '. A possible twin will be asked if they really played it.'),
-          h('div', { class: 'actions' }, h('button', { class: 'btn small secondary', type: 'button', onclick: () => render() }, 'Check again'), delBtn))),
-      matchesSection));
+          h('p', {}, 'Your proof song: ', h('strong', {}, `"${s.song.title}" by ${s.song.artist}`), '. Anyone who answers your signal will be asked if they really played it.'),
+          h('div', { class: 'actions' }, h('button', { class: 'btn small secondary', type: 'button', onclick: () => render() }, 'Check for replies'), delBtn))),
+      matchesSection), 'mine');
   }
 
   function matchBlock(token, m) {
-    const strength = m.score >= 8 ? 'Strong match' : m.score >= 4 ? 'Good match' : 'Possible match';
+    const strength = m.score >= 8 ? 'Strong signal' : m.score >= 4 ? 'Clear signal' : 'Faint signal';
     const right = h('div', {});
-    right.append(h('h3', { style: 'margin-top:0' }, strength),
+    right.append(h('p', { class: 'strength' }, strength),
       h('p', {}, 'Their card describes someone like you, and yours describes someone like them.'));
     if (m.i_confirmed === false || m.they_confirmed === false) {
       right.append(h('p', { class: 'panel' }, m.i_confirmed === false ? 'You said that song isn\'t yours, so this isn\'t your twin.' : 'They said your song isn\'t theirs, so this isn\'t your twin.'));
     } else if (m.i_confirmed && m.they_confirmed) {
-      right.append(h('div', { class: 'panel good' }, h('h3', { style: 'margin-top:0' }, 'You found each other'),
+      right.append(h('div', { class: 'panel good' }, h('h3', {}, 'Contact made'),
         h('p', {}, 'You both confirmed the songs. Here\'s how to reach your twin:'),
         h('p', { class: 'contact' }, m.their_contact)));
     } else {
@@ -549,35 +642,35 @@
       }
       right.append(h('p', { class: 'muted' }, m.they_confirmed ? 'They\'ve already said your song is theirs.' : 'They haven\'t checked your song yet.'));
     }
-    return h('div', { class: 'match' }, poster(m.their_post, { noTabs: true, title: 'Their twin (you?)' }), right);
+    return h('div', { class: 'match' }, card(m.their_post, { noCta: true, title: 'Their broadcast' }), right);
   }
 
-  // ---------- my posters list ----------
+  // ---------- my broadcasts ----------
   function renderMine() {
     const list = store.get();
-    setPage('My posters', h('div', { class: 'wrap narrow' }, h('h1', { style: 'margin-top:2.5rem' }, 'My posters'),
-      list.length ? h('ul', {}, list.map(x => h('li', {}, h('a', { href: `#/me/${x.token}` }, `Poster for ${x.label}`))))
-        : h('p', {}, 'No posters saved in this browser. If you put one up elsewhere, use your private link.'),
-      h('p', { class: 'muted' }, 'This list is only stored in this browser.')));
+    setPage('My broadcasts', h('div', { class: 'wrap narrow' }, h('h1', { class: 'page-top' }, 'My broadcasts'),
+      list.length ? h('ul', {}, list.map(x => h('li', {}, h('a', { href: `#/me/${x.token}` }, `Broadcast for ${x.label}`))))
+        : h('p', {}, 'No broadcasts saved in this browser. If you made one elsewhere, use your private link.'),
+      h('p', { class: 'muted' }, 'This list is only stored in this browser.')), 'mine');
   }
 
   // ---------- privacy ----------
   function renderPrivacy() {
     setPage('Privacy', h('div', { class: 'wrap narrow' },
-      h('h1', { style: 'margin-top:2.5rem' }, 'How your details are used'),
+      h('h1', { class: 'page-top' }, 'How your details are used'),
       h('p', {}, 'This is a small fan-made board, not part of Spotify. We collect as little as we can.'),
-      h('h2', {}, 'What goes on the public board'),
+      h('h2', {}, 'What goes out publicly'),
       h('p', {}, 'Only what\'s on your twin\'s card: their nearest city, country, age, star sign, listening time, join date, your shared artists, plus your optional message and nickname. That describes your twin in broad terms, the same details Spotify designed the card to be shared with.'),
       h('h2', {}, 'What stays private'),
-      h('p', {}, 'Your own country, city, age, star sign, listening time and join date, the song from your twin\'s library, your contact details and your alert email. We use them only to find a poster that matches yours.'),
+      h('p', {}, 'Your own country, city, age, star sign, listening time and join date, the song from your twin\'s library, your contact details and your alert email. We use them only to find a card that matches yours.'),
+      h('p', {}, 'When a possible twin answers, each of you sees the song the other was shown, so you can confirm it. Your contact details are shown to your twin only after you\'ve both said yes.'),
       h('h2', {}, 'Alert emails'),
-      h('p', {}, 'If you give an alert email, we only email you about your own poster: when a possible twin appears, when they answer the song check, and when you\'ve found each other. The emails are sent by Resend from its EU region and contain your private link, so keep them to yourself. Take your poster down to stop them.'),
-      h('p', {}, 'When a possible twin is found, each of you sees the song the other was shown, so you can confirm it. Your contact details are shown to your twin only after you\'ve both said yes.'),
+      h('p', {}, 'If you give an alert email, we only email you about your own broadcast: when a possible twin appears, when they answer the song check, and when contact is made. The emails are sent by Resend from its EU region and contain your private link, so keep them to yourself. End your broadcast to stop them.'),
       h('h2', {}, 'Keeping and deleting'),
-      h('p', {}, 'Use "Take my poster down" on your private page at any time: it deletes your poster and every detail for good. We plan to clear the whole board by the end of February 2027.'),
-      h('p', {}, 'Data is stored with Supabase in London. We don\'t use tracking cookies. Your browser remembers your poster links so you can find them again.'),
+      h('p', {}, 'Use "End my broadcast" on your private page at any time: it deletes your card and every detail for good. We plan to clear the whole board by the end of February 2027.'),
+      h('p', {}, 'Data is stored with Supabase in London. We don\'t use tracking cookies. Your browser remembers your broadcast links so you can find them again.'),
       h('h2', {}, 'Questions'),
-      h('p', {}, 'Email ', h('a', { href: 'mailto:hello@haveyouseenmytwin.com' }, 'hello@haveyouseenmytwin.com'), '. If you\'ve lost your private link and want your poster taken down, tell us the city, age and star sign on it.')));
+      h('p', {}, 'Email ', h('a', { href: 'mailto:hello@haveyouseenmytwin.com' }, 'hello@haveyouseenmytwin.com'), '. If you\'ve lost your private link and want your broadcast ended, tell us the city, age and star sign on it.')), 'privacy');
   }
 
   // ---------- routing ----------
