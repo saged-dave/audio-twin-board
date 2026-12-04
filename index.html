@@ -9,6 +9,11 @@
 <meta property="og:description" content="Broadcast your Wrapped audio twin's card and listen for theirs. Prove it's really them with a song before you swap contacts.">
 <meta property="og:url" content="https://haveyouseenmytwin.com/">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://haveyouseenmytwin.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A dark world map with glowing threads between cities, and the words: Is anyone out there? Find your Wrapped audio twin.">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a1222">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1222'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%2346dcc4' stroke-width='3' opacity='.7'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%23ffb347' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23ffb347'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -112,7 +117,9 @@
   .tx dd { margin: 0; font-weight: 700; }
   .tx .conn { margin: 0 0 .8rem; font-size: 1rem; }
   .tx blockquote { margin: 0 0 .8rem; padding-left: .75rem; border-left: 3px solid var(--teal); font-style: italic; overflow-wrap: anywhere; }
-  .tx .byline { margin: auto 0 .9rem; font-size: .9rem; color: var(--muted); }
+  .tx .byline { margin: auto 0 .9rem; font-size: .9rem; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; }
+  .tx .report { color: var(--muted); display: inline-block; min-height: 24px; }
+  .tx .report:hover { color: var(--ink); }
   .tx .badge { display: inline-block; align-self: flex-start; margin: 0 0 .75rem; padding: .3rem .6rem; border: 2px solid var(--teal); border-radius: 8px; font: 800 1.15rem/1 var(--font-display); text-transform: uppercase; color: var(--teal); }
   .tx .answer { display: block; margin: 0 -1.25rem; padding: .85rem 1.25rem; border-top: 1px dashed var(--line); font-weight: 700; color: var(--amber); text-decoration: none; min-height: 48px; }
   .tx .answer:hover { background: var(--panel-2); text-decoration: underline; }
@@ -196,6 +203,7 @@
   <div class="wrap">
     <p>A fan-made board for Wrapped audio twins. Not affiliated with or endorsed by Spotify. Wrapped and Audio Twin are Spotify's.</p>
     <p>For over-18s only. <a href="#/privacy">How we handle your details</a> · <a href="mailto:hello@haveyouseenmytwin.com">hello@haveyouseenmytwin.com</a></p>
+    <p>Made by <a href="https://saged.xyz/">Saged</a>, a designer in Perthshire.</p>
   </div>
 </footer>
 
@@ -322,6 +330,12 @@
     return fig;
   }
 
+  function reportLink(p) {
+    const subject = `Report: card near ${p.twin_city} (${p.id.slice(0, 8)})`;
+    const body = `Card ID: ${p.id}\nCity: ${p.twin_city}, ${p.twin_country}\n\nWhat's wrong with it?\n\n`;
+    return `mailto:hello@haveyouseenmytwin.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
+
   // ---------- transmission card ----------
   function card(p, opts = {}) {
     const headingId = `p-${p.id}`;
@@ -343,7 +357,8 @@
       h('dl', {}, facts.map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, v)))),
       conn.length ? h('p', { class: 'conn' }, conn) : null,
       p.message ? h('blockquote', {}, p.message) : null,
-      h('p', { class: 'byline' }, `Broadcast ${p.nickname ? 'by ' + p.nickname + ' ' : ''}${ago(p.created_at)}`),
+      h('p', { class: 'byline' }, h('span', {}, `Broadcast ${p.nickname ? 'by ' + p.nickname + ' ' : ''}${ago(p.created_at)}`),
+        opts.own ? null : h('a', { class: 'report', href: reportLink(p) }, 'Report', h('span', { class: 'sr-only' }, ` the card calling a listener near ${p.twin_city}`))),
       (opts.noCta || p.found) ? h('div', { class: 'end-pad' }) :
         h('a', { class: 'answer', href: `#/post?me=${p.id}` }, 'Is this you? Answer the signal', h('span', { class: 'sr-only' }, ` (listener near ${p.twin_city}, ${p.twin_age}, ${p.twin_sign})`))
     );
@@ -603,7 +618,7 @@
     setPage('Your broadcast', h('div', { class: 'wrap' },
       h('h1', { class: 'page-top' }, 'Your broadcast'),
       h('div', { class: 'match' },
-        card(Object.assign({}, s.post, { found: s.matches.some(m => m.i_confirmed && m.they_confirmed) }), { noCta: true }),
+        card(Object.assign({}, s.post, { found: s.matches.some(m => m.i_confirmed && m.they_confirmed) }), { noCta: true, own: true }),
         h('div', {}, linkPanel,
           h('p', {}, 'Your proof song: ', h('strong', {}, `"${s.song.title}" by ${s.song.artist}`), '. Anyone who answers your signal will be asked if they really played it.'),
           h('div', { class: 'actions' }, h('button', { class: 'btn small secondary', type: 'button', onclick: () => render() }, 'Check for replies'), delBtn))),
@@ -668,7 +683,7 @@
       h('p', {}, 'If you give an alert email, we only email you about your own broadcast: when a possible twin appears, when they answer the song check, and when contact is made. The emails are sent by Resend from its EU region and contain your private link, so keep them to yourself. End your broadcast to stop them.'),
       h('h2', {}, 'Keeping and deleting'),
       h('p', {}, 'Use "End my broadcast" on your private page at any time: it deletes your card and every detail for good. We plan to clear the whole board by the end of February 2027.'),
-      h('p', {}, 'Data is stored with Supabase in London. We don\'t use tracking cookies. Your browser remembers your broadcast links so you can find them again.'),
+      h('p', {}, 'Data is stored with Supabase in London. We don\'t use cookies or trackers: we only count how many times each page is viewed per day, with nothing that identifies you. Your browser remembers your broadcast links so you can find them again.'),
       h('h2', {}, 'Questions'),
       h('p', {}, 'Email ', h('a', { href: 'mailto:hello@haveyouseenmytwin.com' }, 'hello@haveyouseenmytwin.com'), '. If you\'ve lost your private link and want your broadcast ended, tell us the city, age and star sign on it.')), 'privacy');
   }
@@ -681,6 +696,8 @@
     const [path, qs] = raw.split('?');
     const params = new URLSearchParams(qs || '');
     const parts = path.split('/').filter(Boolean);
+    const page = parts[0] === 'post' ? (params.get('me') ? 'answer' : 'post') : ['me', 'mine', 'privacy'].includes(parts[0]) ? parts[0] : 'board';
+    rpc('log_visit', { p: page }).catch(() => {});
     if (parts[0] === 'post') await renderPost(params);
     else if (parts[0] === 'me' && /^[0-9a-f-]{36}$/i.test(parts[1] || '')) await renderMe(parts[1], params);
     else if (parts[0] === 'mine') renderMine();
