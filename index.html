@@ -381,7 +381,8 @@
       ),
       h('fieldset', {},
         h('legend', {}, 'How your twin can reach you ', h('span', { class: 'vis private' }, 'Private')),
-        field('contact', 'Email or social handle', text('contact', { required: true, maxlength: 120, autocomplete: 'email' }), 'Only shown to your twin, and only after you\'ve both confirmed each other\'s song.'),
+        field('contact', 'Email or social handle', text('contact', { required: true, maxlength: 120, autocomplete: 'off' }), 'Only shown to your twin, and only after you\'ve both confirmed each other\'s song.'),
+        field('alert_email', 'Email me when a possible twin turns up (optional)', h('input', { type: 'email', name: 'alert_email', maxlength: 254, autocomplete: 'email', spellcheck: 'false' }), 'We\'ll only email you about your poster: a possible match, their answer to the song check, and when you\'ve found each other. Never shown to anyone.'),
         h('div', { class: 'hp', 'aria-hidden': 'true' }, h('label', { for: 'website' }, 'Leave this empty'), h('input', { type: 'text', id: 'website', name: 'website', tabindex: '-1', autocomplete: 'off' })),
         h('label', { class: 'check', for: 'adult' }, h('input', { type: 'checkbox', id: 'adult', name: 'adult', required: true }), h('span', {}, 'I\'m 18 or over.')),
         h('label', { class: 'check', for: 'agree' }, h('input', { type: 'checkbox', id: 'agree', name: 'agree', required: true }), h('span', {}, 'I\'ve read ', h('a', { href: '#/privacy', target: '_blank', rel: 'noopener' }, 'how my details are used (opens in a new tab)'), '.'))
@@ -423,6 +424,7 @@
       for (const n of ['twin_age', 'my_age']) { const v = +f[n].value; if (f[n].value && (v < 18 || v > 120 || !Number.isInteger(v))) flag(n, 'Enter an age from 18 to 120'); }
       if (f.my_country.value && f.my_country.value === f.twin_country.value) flag('my_country', 'Audio twins are always in different countries. Check both countries.');
       if (!!f.my_joined_month.value !== !!f.my_joined_year.value) flag(f.my_joined_month.value ? 'my_joined_year' : 'my_joined_month', 'Choose both a month and a year, or leave both blank');
+      if (f.alert_email.value.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.alert_email.value.trim())) flag('alert_email', 'Enter an email address like name@example.com, or leave it blank');
       if (!f.adult.checked) flag('adult', 'You need to be 18 or over');
       if (!f.agree.checked) flag('agree', 'Tick to confirm you\'ve read how your details are used');
 
@@ -444,7 +446,7 @@
         artist_one: val('artist_one'), artist_two: val('artist_two'), shared_count: val('shared_count'), message: val('message'),
         my_country: val('my_country'), my_city: val('my_city'), my_age: +val('my_age'), my_sign: val('my_sign'), my_listens: val('my_listens'),
         my_joined: val('my_joined_year') ? `${val('my_joined_year')}-${val('my_joined_month')}-01` : '',
-        song_title: val('song_title'), song_artist: val('song_artist'), contact: val('contact')
+        song_title: val('song_title'), song_artist: val('song_artist'), contact: val('contact'), alert_email: val('alert_email')
       };
       try {
         const res = await rpc('create_post', { d: payload });
@@ -567,7 +569,9 @@
       h('h2', {}, 'What goes on the public board'),
       h('p', {}, 'Only what\'s on your twin\'s card: their nearest city, country, age, star sign, listening time, join date, your shared artists, plus your optional message and nickname. That describes your twin in broad terms, the same details Spotify designed the card to be shared with.'),
       h('h2', {}, 'What stays private'),
-      h('p', {}, 'Your own country, city, age, star sign, listening time and join date, the song from your twin\'s library, and your contact details. We use them only to find a poster that matches yours.'),
+      h('p', {}, 'Your own country, city, age, star sign, listening time and join date, the song from your twin\'s library, your contact details and your alert email. We use them only to find a poster that matches yours.'),
+      h('h2', {}, 'Alert emails'),
+      h('p', {}, 'If you give an alert email, we only email you about your own poster: when a possible twin appears, when they answer the song check, and when you\'ve found each other. The emails are sent by Resend from its EU region and contain your private link, so keep them to yourself. Take your poster down to stop them.'),
       h('p', {}, 'When a possible twin is found, each of you sees the song the other was shown, so you can confirm it. Your contact details are shown to your twin only after you\'ve both said yes.'),
       h('h2', {}, 'Keeping and deleting'),
       h('p', {}, 'Use "Take my poster down" on your private page at any time: it deletes your poster and every detail for good. We plan to clear the whole board by the end of February 2027.'),
