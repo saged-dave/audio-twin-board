@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Have You Seen My Audio Twin?</title>
+<meta name="description" content="A lost-and-found board for Wrapped audio twins. Put up a poster for your twin, wait for them to post theirs, and prove it's really them before you swap contacts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1d1b17;
+    --ink-soft: #4a463e;
+    --paper: #fffdf7;
+    --board: #e7dcc6;
+    --board-dark: #d6c7a8;
+    --red: #b3261e;
+    --red-dark: #8c1d17;
+    --green: #1e6b3a;
+    --line: #c9bb9c;
+    --focus: #1f4fd1;
+    --radius: 4px;
+    --font-head: "Anton", Impact, "Arial Narrow", sans-serif;
+    --font-body: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; color: var(--ink); background: var(--board);
+    background-image: radial-gradient(rgba(0,0,0,.05) 1px, transparent 1px);
+    background-size: 6px 6px;
+    font: 1.0625rem/1.55 var(--font-body);
+  }
+  a { color: var(--red-dark); text-underline-offset: 2px; }
+  a:hover { color: var(--ink); }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .skip { position: absolute; left: -999px; top: 0; background: var(--paper); padding: .5rem 1rem; z-index: 10; }
+  .skip:focus { left: 1rem; }
+  .wrap { max-width: 72rem; margin: 0 auto; padding: 0 16px; }
+  .narrow { max-width: 44rem; }
+
+  header.site { padding: 1rem 0; border-bottom: 2px solid var(--ink); background: var(--paper); }
+  header.site .wrap { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; align-items: center; justify-content: space-between; }
+  .logo { font-family: var(--font-head); font-size: 1.5rem; letter-spacing: .02em; text-transform: uppercase; color: var(--ink); text-decoration: none; }
+  .logo span { color: var(--red); }
+  nav ul { list-style: none; display: flex; gap: 1.25rem; margin: 0; padding: 0; flex-wrap: wrap; }
+  nav a { color: var(--ink); font-weight: 700; }
+
+  h1, h2, .poster h3 { font-family: var(--font-head); font-weight: 400; text-transform: uppercase; letter-spacing: .01em; line-height: 1.05; }
+  h1 { font-size: clamp(2.5rem, 7vw, 4.75rem); margin: 0 0 1rem; }
+  h2 { font-size: clamp(1.75rem, 4vw, 2.5rem); margin: 2.5rem 0 1rem; }
+  h3 { font-size: 1.2rem; margin: 1.5rem 0 .5rem; }
+  .hero { padding: 3rem 0 1.5rem; }
+  .hero p.lede { font-size: 1.25rem; max-width: 40rem; margin: 0 0 1.5rem; }
+
+  .btn { display: inline-block; font: 700 1.0625rem/1.2 var(--font-body); padding: .8rem 1.25rem; min-height: 44px;
+         border: 2px solid var(--ink); border-radius: var(--radius); background: var(--red); color: #fff; text-decoration: none; cursor: pointer; }
+  .btn:hover { background: var(--red-dark); color: #fff; }
+  .btn.secondary { background: var(--paper); color: var(--ink); }
+  .btn.secondary:hover { background: var(--board-dark); color: var(--ink); }
+  .btn.small { padding: .5rem .9rem; font-size: 1rem; }
+  .btn[disabled] { opacity: .6; cursor: wait; }
+
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin: 2rem 0 0; padding: 0; list-style: none; counter-reset: s; }
+  .steps li { background: var(--paper); border: 2px solid var(--ink); padding: 1rem 1.1rem; counter-increment: s; }
+  .steps li::before { content: counter(s); font-family: var(--font-head); font-size: 2rem; color: var(--red); display: block; line-height: 1; margin-bottom: .25rem; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin: 0 0 1.25rem; }
+  .filters .field { margin: 0; }
+  .count { margin: 0 0 1rem; color: var(--ink-soft); }
+
+  .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(16.5rem, 1fr)); gap: 2rem 1.5rem; padding: 0 0 3rem; }
+  .poster { position: relative; background: var(--paper); border: 1px solid var(--line); box-shadow: 0 2px 0 rgba(0,0,0,.08), 0 10px 18px -10px rgba(0,0,0,.35);
+            padding: 1.75rem 1.25rem 0; display: flex; flex-direction: column; transform: rotate(var(--tilt, 0deg)); transition: transform .15s ease; }
+  .poster:hover, .poster:focus-within { transform: rotate(0deg) translateY(-2px); }
+  .poster .pin { position: absolute; top: .55rem; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--red); box-shadow: inset -2px -2px 0 rgba(0,0,0,.25); }
+  .poster .missing { font-family: var(--font-head); font-size: 2.6rem; line-height: 1; color: var(--red); text-align: center; letter-spacing: .04em; margin: 0; }
+  .poster h3 { font-size: 1.35rem; text-align: center; margin: .15rem 0 .75rem; }
+  .poster .seen { text-align: center; margin: 0 0 .75rem; }
+  .poster .seen strong { display: block; font-size: 1.2rem; }
+  .poster dl { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem .75rem; margin: 0 0 .75rem; padding: .75rem 0; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+  .poster dt { font-size: .85rem; color: var(--ink-soft); }
+  .poster dd { margin: 0; font-weight: 700; }
+  .poster .connected { font-size: .95rem; margin: 0 0 .75rem; }
+  .poster blockquote { margin: 0 0 .75rem; font-style: italic; border-left: 3px solid var(--red); padding-left: .6rem; overflow-wrap: anywhere; }
+  .poster .byline { font-size: .875rem; color: var(--ink-soft); margin: auto 0 .75rem; }
+  .poster .tabs { display: flex; margin: 0 -1.25rem; border-top: 2px dashed var(--line); }
+  .poster .tabs a { flex: 1; text-align: center; padding: .7rem .5rem; font-weight: 700; color: var(--ink); text-decoration: none; min-height: 44px; }
+  .poster .tabs a:hover { background: var(--board); text-decoration: underline; }
+  .stamp { position: absolute; top: 3.5rem; right: .5rem; transform: rotate(12deg); border: 3px solid var(--green); color: var(--green); font-family: var(--font-head); font-size: 1.6rem; padding: 0 .4rem; background: rgba(255,253,247,.85); }
+
+  .panel { background: var(--paper); border: 2px solid var(--ink); padding: 1.25rem; margin: 0 0 1.5rem; }
+  .panel.alert { border-color: var(--red); }
+  .panel.good { border-color: var(--green); }
+  fieldset { border: 2px solid var(--ink); background: var(--paper); padding: 1rem 1.25rem 1.25rem; margin: 0 0 1.5rem; min-width: 0; }
+  legend { font-family: var(--font-head); font-size: 1.5rem; text-transform: uppercase; padding: 0 .4rem; }
+  .vis { display: inline-block; font: 700 .8rem/1 var(--font-body); padding: .3rem .5rem; border-radius: 999px; vertical-align: middle; margin-left: .25rem; text-transform: none; letter-spacing: 0; }
+  .vis.public { background: #dff0e5; color: #14502b; }
+  .vis.private { background: #f6dcd9; color: var(--red-dark); }
+  .field { margin: 1rem 0 0; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0 1rem; }
+  label, .label { display: block; font-weight: 700; margin-bottom: .3rem; }
+  .hint { display: block; font-size: .95rem; color: var(--ink-soft); margin: -.1rem 0 .4rem; }
+  input[type=text], input[type=number], input[type=email], select, textarea {
+    width: 100%; font: inherit; color: var(--ink); background: #fff; border: 2px solid var(--ink-soft); border-radius: var(--radius); padding: .6rem .7rem; min-height: 44px; }
+  textarea { min-height: 5rem; resize: vertical; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { border-color: var(--focus); }
+  input[aria-invalid=true], select[aria-invalid=true] { border-color: var(--red); }
+  .check { display: flex; gap: .6rem; align-items: flex-start; margin: 1rem 0 0; font-weight: 400; }
+  .check input { width: 1.4rem; height: 1.4rem; margin: .1rem 0 0; flex: none; accent-color: var(--red); }
+  .errors { border: 3px solid var(--red); background: var(--paper); padding: 1rem 1.25rem; margin: 0 0 1.5rem; }
+  .errors h2 { margin: 0 0 .5rem; font-size: 1.5rem; color: var(--red); }
+  .errors ul { margin: 0; padding-left: 1.2rem; }
+  .field-error { color: var(--red-dark); font-weight: 700; margin: .3rem 0 0; }
+
+  .linkbox { display: flex; gap: .5rem; flex-wrap: wrap; margin: .75rem 0; }
+  .linkbox input { flex: 1 1 18rem; font-family: ui-monospace, Menlo, monospace; font-size: .9rem; }
+  .match { display: grid; grid-template-columns: minmax(15rem, 20rem) 1fr; gap: 1.5rem; align-items: start; margin: 0 0 2rem; }
+  @media (max-width: 40rem) { .match { grid-template-columns: 1fr; } }
+  .song { font-size: 1.25rem; font-weight: 700; }
+  .actions { display: flex; gap: .75rem; flex-wrap: wrap; margin: 1rem 0 0; }
+  .muted { color: var(--ink-soft); }
+  .contact { font-size: 1.25rem; font-weight: 700; overflow-wrap: anywhere; background: #dff0e5; padding: .5rem .75rem; display: inline-block; }
+
+  footer.site { border-top: 2px solid var(--ink); background: var(--paper); padding: 1.5rem 0 2rem; font-size: .95rem; }
+  footer.site p { margin: .25rem 0; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .hp { position: absolute; left: -9999px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .poster, .poster:hover, .poster:focus-within { transition: none; transform: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="#/">Have you seen my <span>audio twin?</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#/">The board</a></li>
+        <li><a href="#/post">Put up a poster</a></li>
+        <li id="nav-mine" hidden><a href="#/mine">My posters</a></li>
+        <li><a href="#/privacy">Privacy</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main" tabindex="-1"></main>
+<footer class="site">
+  <div class="wrap">
+    <p>A fan-made lost-and-found board. Not affiliated with or endorsed by Spotify. Wrapped and Audio Twin are Spotify's.</p>
+    <p>For over-18s only. <a href="#/privacy">How we handle your details</a>.</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const SB_URL = 'https://xizhravchkhdcgvskntq.supabase.co';
+  const SB_KEY = 'sb_publishable_xplNNXXYplamSMsRuiiItw_ha8sjbOH';
+  const main = document.getElementById('main');
+
+  const SIGNS = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+  const LISTENS = ['Morning','Afternoon','Evening','Night','Late night'];
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const REGION_CODES = 'AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI CV KH CM CA CF TD CL CN CO KM CG CD CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HK HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI XK KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MR MU MX FM MD MC MN ME MA MZ MM NA NR NP NL NZ NI NE NG MK NO OM PK PW PS PA PG PY PE PH PL PT PR QA RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA KR SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TV UG UA AE GB US UY UZ VU VA VE VN YE ZM ZW'.split(' ');
+  let COUNTRIES;
+  try {
+    const dn = new Intl.DisplayNames(['en-GB'], { type: 'region' });
+    COUNTRIES = REGION_CODES.map(c => dn.of(c)).sort((a, b) => a.localeCompare(b));
+  } catch { COUNTRIES = ['United Kingdom', 'United States']; }
+
+  // ---------- storage (per-browser convenience only) ----------
+  const store = {
+    get() { try { return JSON.parse(localStorage.getItem('twin-posters') || '[]'); } catch { return []; } },
+    add(item) { try { const all = store.get().filter(x => x.token !== item.token); all.unshift(item); localStorage.setItem('twin-posters', JSON.stringify(all)); } catch {} },
+    remove(token) { try { localStorage.setItem('twin-posters', JSON.stringify(store.get().filter(x => x.token !== token))); } catch {} }
+  };
+
+  // ---------- helpers ----------
+  async function rpc(fn, body) {
+    const res = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {
+      method: 'POST',
+      headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {})
+    });
+    if (!res.ok) {
+      let msg = res.statusText;
+      try { const j = await res.json(); msg = j.message || msg; } catch {}
+      throw new Error(msg);
+    }
+    return res.json();
+  }
+
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v === false || v == null) continue;
+      if (k === 'class') el.className = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else if (k === 'style') el.setAttribute('style', v);
+      else if (v === true) el.setAttribute(k, '');
+      else el.setAttribute(k, v);
+    }
+    for (const kid of kids.flat()) {
+      if (kid == null || kid === false) continue;
+      el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+    }
+    return el;
+  }
+
+  function monthYear(d) {
+    if (!d) return null;
+    const [y, m] = d.split('-');
+    return `${MONTHS[+m - 1]} ${y}`;
+  }
+  function ago(ts) {
+    const s = (Date.now() - new Date(ts)) / 1000;
+    if (s < 3600) return `${Math.max(1, Math.round(s / 60))} min ago`;
+    if (s < 86400) return `${Math.round(s / 3600)} hr ago`;
+    return `${Math.round(s / 86400)} days ago`;
+  }
+  function tilt(id) {
+    let n = 0; for (const c of id) n = (n * 31 + c.charCodeAt(0)) % 997;
+    return `--tilt:${((n % 5) - 2) * 0.6}deg`;
+  }
+  function setPage(title, nodes) {
+    document.title = title ? `${title} · Have You Seen My Audio Twin?` : 'Have You Seen My Audio Twin?';
+    main.replaceChildren(...[].concat(nodes));
+  }
+  function focusMain() { main.focus({ preventScroll: true }); window.scrollTo(0, 0); }
+  function myLink(token) { return `${location.origin}${location.pathname}#/me/${token}`; }
+
+  // ---------- poster ----------
+  function poster(p, opts = {}) {
+    const headingId = `p-${p.id}`;
+    const facts = [
+      ['Age', p.twin_age],
+      ['Star sign', p.twin_sign],
+      ['Usually listens', p.twin_listens],
+      ['Joined Spotify', monthYear(p.twin_joined)]
+    ].filter(([, v]) => v);
+    const conn = [];
+    if (p.artist_one && p.artist_two) conn.push(h('span', {}, 'Jumps from ', h('strong', {}, p.artist_one), ' to ', h('strong', {}, p.artist_two), '. '));
+    if (p.shared_count != null) conn.push(h('span', {}, h('strong', {}, p.shared_count), ' top artists in common.'));
+    return h('article', { class: 'poster', style: tilt(p.id), 'aria-labelledby': headingId },
+      h('span', { class: 'pin', 'aria-hidden': 'true' }),
+      h('p', { class: 'missing', 'aria-hidden': 'true' }, 'Missing'),
+      h('h3', { id: headingId }, h('span', { class: 'sr-only' }, 'Missing: '), opts.title || 'Audio twin'),
+      p.found ? h('p', { class: 'stamp' }, 'Found') : null,
+      h('p', { class: 'seen' }, 'Last seen near', h('strong', {}, `${p.twin_city}, ${p.twin_country}`)),
+      h('dl', {}, facts.map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, v)))),
+      conn.length ? h('p', { class: 'connected' }, conn) : null,
+      p.message ? h('blockquote', {}, p.message) : null,
+      h('p', { class: 'byline' }, `Posted ${p.nickname ? 'by ' + p.nickname + ' ' : ''}${ago(p.created_at)}`),
+      opts.noTabs ? h('div', { style: 'height:.5rem' }) :
+        h('div', { class: 'tabs' }, h('a', { href: `#/post?me=${p.id}` }, 'Is this you? ', h('span', { class: 'sr-only' }, `(${p.twin_city}, ${p.twin_age}, ${p.twin_sign}) `), 'Post your card'))
+    );
+  }
+
+  // ---------- board ----------
+  let boardCache = null;
+  async function loadBoard(force) {
+    if (!boardCache || force) boardCache = await rpc('get_board');
+    return boardCache;
+  }
+
+  async function renderBoard() {
+    const hero = h('section', { class: 'hero' },
+      h('div', { class: 'wrap' },
+        h('h1', {}, 'Have you seen my audio twin?'),
+        h('p', { class: 'lede' }, 'Wrapped matched you with a stranger somewhere else in the world who listens like you. You can\'t message them. So put up a poster here, and wait for your twin to put up theirs.'),
+        h('a', { class: 'btn', href: '#/post' }, 'Put up a poster'),
+        h('ol', { class: 'steps' },
+          h('li', {}, h('strong', {}, 'Post your twin\'s card. '), 'City, age, star sign and the rest go on a public poster. Your own details stay private.'),
+          h('li', {}, h('strong', {}, 'We look both ways. '), 'You match when your card describes them and their card describes you.'),
+          h('li', {}, h('strong', {}, 'Prove it with a song. '), 'Each of you checks the song Spotify showed the other "from your twin\'s library". Two yeses and you swap contacts.')
+        )
+      ));
+    const listWrap = h('div', { class: 'wrap' }, h('h2', { id: 'board-h' }, 'The board'), h('p', { role: 'status' }, 'Loading posters…'));
+    setPage(null, [hero, h('section', { 'aria-labelledby': 'board-h' }, listWrap)]);
+
+    let posts;
+    try { posts = await loadBoard(true); }
+    catch (e) { listWrap.replaceChildren(h('h2', { id: 'board-h' }, 'The board'), h('p', { class: 'panel alert', role: 'alert' }, `The board wouldn't load (${e.message}). Try refreshing.`)); return; }
+
+    const q = h('input', { type: 'text', id: 'f-q', autocomplete: 'off' });
+    const sign = h('select', { id: 'f-sign' }, h('option', { value: '' }, 'Any'), SIGNS.map(s => h('option', {}, s)));
+    const count = h('p', { class: 'count', role: 'status', 'aria-live': 'polite' });
+    const grid = h('div', { class: 'board' });
+    function draw() {
+      const term = q.value.trim().toLowerCase();
+      const list = posts.filter(p => (!sign.value || p.twin_sign === sign.value) &&
+        (!term || [p.twin_city, p.twin_country, p.artist_one, p.artist_two, p.twin_age].join(' ').toLowerCase().includes(term)));
+      count.textContent = posts.length === 0 ? '' : `Showing ${list.length} of ${posts.length} poster${posts.length === 1 ? '' : 's'}.`;
+      grid.replaceChildren(...(list.length ? list.map(p => poster(p)) :
+        [h('p', { class: 'panel' }, posts.length ? 'No posters match that search.' : 'The board is empty. Be the first to put up a poster.')]));
+    }
+    q.addEventListener('input', draw); sign.addEventListener('change', draw);
+    listWrap.replaceChildren(
+      h('h2', { id: 'board-h' }, 'The board'),
+      h('div', { class: 'filters', role: 'search', 'aria-label': 'Filter posters' },
+        h('div', { class: 'field' }, h('label', { for: 'f-q' }, 'Search city, country, age or artist'), q),
+        h('div', { class: 'field' }, h('label', { for: 'f-sign' }, 'Star sign'), sign)),
+      count, grid);
+    draw();
+  }
+
+  // ---------- form ----------
+  function field(id, label, control, hint) {
+    control.id = id;
+    if (hint) control.setAttribute('aria-describedby', `${id}-hint`);
+    return h('div', { class: 'field' }, h('label', { for: id }, label), hint ? h('span', { class: 'hint', id: `${id}-hint` }, hint) : null, control);
+  }
+  const text = (name, attrs = {}) => h('input', Object.assign({ type: 'text', name }, attrs));
+  function select(name, options, attrs = {}, placeholder = 'Choose…') {
+    return h('select', Object.assign({ name }, attrs), h('option', { value: '' }, placeholder), options.map(o => Array.isArray(o) ? h('option', { value: o[0] }, o[1]) : h('option', {}, o)));
+  }
+  const yearOpts = () => { const ys = []; for (let y = new Date().getFullYear(); y >= 2006; y--) ys.push(String(y)); return ys; };
+  const monthOpts = () => MONTHS.map((m, i) => [String(i + 1).padStart(2, '0'), m]);
+  function joinedPair(prefix, label, hint, required) {
+    return h('fieldset', { class: 'nested', style: 'border:0;padding:0;margin:1rem 0 0;background:none' },
+      h('legend', { class: 'label', style: 'font:700 1.0625rem var(--font-body);text-transform:none;padding:0' }, label),
+      hint ? h('span', { class: 'hint' }, hint) : null,
+      h('div', { class: 'row' },
+        field(`${prefix}_month`, 'Month', select(`${prefix}_month`, monthOpts(), required ? { required: true } : {})),
+        field(`${prefix}_year`, 'Year', select(`${prefix}_year`, yearOpts(), required ? { required: true } : {}))));
+  }
+
+  async function renderPost(params) {
+    let pre = null;
+    if (params.get('me')) {
+      try { pre = (await loadBoard()).find(p => p.id === params.get('me')) || null; } catch {}
+    }
+    const errorsBox = h('div', { tabindex: '-1' });
+    const form = h('form', { novalidate: true, id: 'post-form' },
+      h('fieldset', {},
+        h('legend', {}, 'Your twin ', h('span', { class: 'vis public' }, 'Public poster')),
+        h('p', { class: 'hint' }, 'Copy these from your "My Audio Twin" card in Wrapped.'),
+        h('div', { class: 'row' },
+          field('twin_city', 'Located close to (city)', text('twin_city', { required: true, maxlength: 80, autocomplete: 'off' })),
+          field('twin_country', 'Country', select('twin_country', COUNTRIES, { required: true }))),
+        h('div', { class: 'row' },
+          field('twin_age', 'Age', h('input', { type: 'number', name: 'twin_age', inputmode: 'numeric', min: 18, max: 120, required: true })),
+          field('twin_sign', 'Star sign', select('twin_sign', SIGNS, { required: true }))),
+        h('div', { class: 'row' },
+          field('twin_listens', 'Usually listens', select('twin_listens', LISTENS, { required: true }))),
+        joinedPair('twin_joined', 'Joined Spotify', null, true)
+      ),
+      h('fieldset', {},
+        h('legend', {}, 'How you\'re connected ', h('span', { class: 'vis public' }, 'Public poster')),
+        h('p', { class: 'hint' }, 'From the "How We\'re Connected" card. Optional, but it helps your twin recognise you.'),
+        h('div', { class: 'row' },
+          field('artist_one', 'We both jump from (artist)', text('artist_one', { maxlength: 80 })),
+          field('artist_two', 'to (artist)', text('artist_two', { maxlength: 80 }))),
+        field('shared_count', 'Top artists in common', h('input', { type: 'number', name: 'shared_count', inputmode: 'numeric', min: 0, max: 100 }), 'The number in "We overlap with … of the same top artists".'),
+        field('message', 'A message for your twin (optional)', h('textarea', { name: 'message', maxlength: 280 }), 'Up to 280 characters. Don\'t include contact details here: they go on the public poster.'),
+        field('nickname', 'Name to show on your poster (optional)', text('nickname', { maxlength: 40, autocomplete: 'nickname' }), 'A first name or nickname is plenty.')
+      ),
+      h('fieldset', {},
+        h('legend', {}, 'From your twin\'s library ', h('span', { class: 'vis private' }, 'Private')),
+        h('p', { class: 'hint' }, 'The song Spotify showed you "from your twin\'s library". It\'s the proof: your twin will be asked if they really played it. Keep it out of any screenshots you share.'),
+        h('div', { class: 'row' },
+          field('song_title', 'Song title', text('song_title', { required: true, maxlength: 120, autocomplete: 'off' })),
+          field('song_artist', 'Artist', text('song_artist', { required: true, maxlength: 120, autocomplete: 'off' })))
+      ),
+      h('fieldset', {},
+        h('legend', {}, 'About you ', h('span', { class: 'vis private' }, 'Private')),
+        h('p', { class: 'hint' }, 'Never shown on the board. We only use it to check whether another poster describes you.'),
+        h('div', { class: 'row' },
+          field('my_country', 'Your country', select('my_country', COUNTRIES, { required: true, autocomplete: 'country-name' })),
+          field('my_city', 'Nearest city (optional)', text('my_city', { maxlength: 80 }), 'The nearest big city, as Spotify might put it.')),
+        h('div', { class: 'row' },
+          field('my_age', 'Your age', h('input', { type: 'number', name: 'my_age', inputmode: 'numeric', min: 18, max: 120, required: true })),
+          field('my_sign', 'Your star sign', select('my_sign', SIGNS, { required: true }))),
+        h('div', { class: 'row' },
+          field('my_listens', 'When you usually listen (optional)', select('my_listens', LISTENS, {}, 'Not sure'))),
+        joinedPair('my_joined', 'When you joined Spotify (optional)', 'If you know it. Your twin\'s card shows this, so it sharpens the match.', false)
+      ),
+      h('fieldset', {},
+        h('legend', {}, 'How your twin can reach you ', h('span', { class: 'vis private' }, 'Private')),
+        field('contact', 'Email or social handle', text('contact', { required: true, maxlength: 120, autocomplete: 'email' }), 'Only shown to your twin, and only after you\'ve both confirmed each other\'s song.'),
+        h('div', { class: 'hp', 'aria-hidden': 'true' }, h('label', { for: 'website' }, 'Leave this empty'), h('input', { type: 'text', id: 'website', name: 'website', tabindex: '-1', autocomplete: 'off' })),
+        h('label', { class: 'check', for: 'adult' }, h('input', { type: 'checkbox', id: 'adult', name: 'adult', required: true }), h('span', {}, 'I\'m 18 or over.')),
+        h('label', { class: 'check', for: 'agree' }, h('input', { type: 'checkbox', id: 'agree', name: 'agree', required: true }), h('span', {}, 'I\'ve read ', h('a', { href: '#/privacy', target: '_blank', rel: 'noopener' }, 'how my details are used (opens in a new tab)'), '.'))
+      ),
+      h('button', { class: 'btn', type: 'submit' }, 'Put up my poster')
+    );
+
+    if (pre) {
+      // "Is this you?" — their poster describes the visitor, so pre-fill "About you" and the shared connection.
+      const set = (n, v) => { if (v != null && form.elements[n]) form.elements[n].value = v; };
+      set('my_country', pre.twin_country); set('my_city', pre.twin_city); set('my_age', pre.twin_age);
+      set('my_sign', pre.twin_sign); set('my_listens', pre.twin_listens);
+      if (pre.twin_joined) { const [y, m] = pre.twin_joined.split('-'); set('my_joined_year', y); set('my_joined_month', m); }
+      set('artist_one', pre.artist_one); set('artist_two', pre.artist_two); set('shared_count', pre.shared_count);
+    }
+
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const f = form.elements;
+      form.querySelectorAll('[aria-invalid]').forEach(el => {
+        el.removeAttribute('aria-invalid');
+        const rest = (el.getAttribute('aria-describedby') || '').split(' ').filter(x => x && !x.endsWith('-err')).join(' ');
+        if (rest) el.setAttribute('aria-describedby', rest); else el.removeAttribute('aria-describedby');
+      });
+      form.querySelectorAll('.field-error').forEach(el => el.remove());
+      const problems = [];
+      const flag = (name, msg) => {
+        const el = f[name]; problems.push([el.id, msg]);
+        el.setAttribute('aria-invalid', 'true');
+        const err = h('p', { class: 'field-error', id: `${el.id}-err` }, msg);
+        el.insertAdjacentElement('afterend', err);
+        el.setAttribute('aria-describedby', [el.getAttribute('aria-describedby'), `${el.id}-err`].filter(Boolean).join(' '));
+      };
+      const need = { twin_city: 'Enter the city on your twin\'s card', twin_country: 'Choose your twin\'s country', twin_age: 'Enter your twin\'s age',
+        twin_sign: 'Choose your twin\'s star sign', twin_listens: 'Choose when your twin usually listens', twin_joined_month: 'Choose the month your twin joined',
+        twin_joined_year: 'Choose the year your twin joined', song_title: 'Enter the song title from your twin\'s library', song_artist: 'Enter the song\'s artist',
+        my_country: 'Choose your country', my_age: 'Enter your age', my_sign: 'Choose your star sign', contact: 'Enter an email or handle your twin can use' };
+      for (const [n, msg] of Object.entries(need)) if (!String(f[n].value).trim()) flag(n, msg);
+      for (const n of ['twin_age', 'my_age']) { const v = +f[n].value; if (f[n].value && (v < 18 || v > 120 || !Number.isInteger(v))) flag(n, 'Enter an age from 18 to 120'); }
+      if (f.my_country.value && f.my_country.value === f.twin_country.value) flag('my_country', 'Audio twins are always in different countries. Check both countries.');
+      if (!!f.my_joined_month.value !== !!f.my_joined_year.value) flag(f.my_joined_month.value ? 'my_joined_year' : 'my_joined_month', 'Choose both a month and a year, or leave both blank');
+      if (!f.adult.checked) flag('adult', 'You need to be 18 or over');
+      if (!f.agree.checked) flag('agree', 'Tick to confirm you\'ve read how your details are used');
+
+      if (problems.length) {
+        errorsBox.replaceChildren(h('div', { class: 'errors', role: 'alert' },
+          h('h2', {}, `There ${problems.length === 1 ? 'is 1 problem' : `are ${problems.length} problems`}`),
+          h('ul', {}, problems.map(([id, msg]) => h('li', {}, h('a', { href: `#${id}`, onclick: (e) => { e.preventDefault(); document.getElementById(id).focus(); } }, msg))))));
+        errorsBox.focus();
+        return;
+      }
+      if (f.website.value) return; // bot
+
+      const btn = form.querySelector('button[type=submit]');
+      btn.disabled = true; btn.textContent = 'Putting it up…';
+      const val = n => String(f[n].value).trim();
+      const payload = {
+        nickname: val('nickname'), twin_city: val('twin_city'), twin_country: val('twin_country'), twin_age: +val('twin_age'),
+        twin_sign: val('twin_sign'), twin_listens: val('twin_listens'), twin_joined: `${val('twin_joined_year')}-${val('twin_joined_month')}-01`,
+        artist_one: val('artist_one'), artist_two: val('artist_two'), shared_count: val('shared_count'), message: val('message'),
+        my_country: val('my_country'), my_city: val('my_city'), my_age: +val('my_age'), my_sign: val('my_sign'), my_listens: val('my_listens'),
+        my_joined: val('my_joined_year') ? `${val('my_joined_year')}-${val('my_joined_month')}-01` : '',
+        song_title: val('song_title'), song_artist: val('song_artist'), contact: val('contact')
+      };
+      try {
+        const res = await rpc('create_post', { d: payload });
+        store.add({ token: res.token, label: `${payload.twin_city}, ${payload.twin_age}, ${payload.twin_sign}`, at: Date.now() });
+        boardCache = null;
+        location.hash = `#/me/${res.token}?new=1`;
+      } catch (e) {
+        btn.disabled = false; btn.textContent = 'Put up my poster';
+        errorsBox.replaceChildren(h('div', { class: 'errors', role: 'alert' }, h('h2', {}, 'That didn\'t go through'), h('p', {}, `Please try again. (${e.message})`)));
+        errorsBox.focus();
+      }
+    });
+
+    setPage('Put up a poster', h('div', { class: 'wrap narrow' },
+      h('h1', { style: 'margin-top:2.5rem' }, 'Put up a poster'),
+      pre ? h('p', { class: 'panel good' }, `You think the poster for ${pre.twin_city}, ${pre.twin_age}, ${pre.twin_sign} is you. We've filled in "About you" and the connection from it. Now add the details from your own Audio Twin card.`) :
+        h('p', {}, 'Have your Wrapped open. You\'ll need the "My Audio Twin", "How We\'re Connected" and "From your twin\'s library" cards. It takes about two minutes.'),
+      errorsBox, form));
+  }
+
+  // ---------- my status ----------
+  async function renderMe(token, params) {
+    setPage('Your poster', h('div', { class: 'wrap narrow' }, h('p', { role: 'status', style: 'margin-top:2.5rem' }, 'Checking for your twin…')));
+    let s;
+    try { s = await rpc('get_status', { t: token }); }
+    catch (e) { s = undefined; }
+    if (!s) {
+      setPage('Poster not found', h('div', { class: 'wrap narrow' }, h('h1', { style: 'margin-top:2.5rem' }, 'Poster not found'),
+        h('p', {}, 'This link doesn\'t match a poster. It may have been taken down.'), h('a', { class: 'btn secondary', href: '#/' }, 'Back to the board')));
+      return;
+    }
+    store.add({ token, label: `${s.post.twin_city}, ${s.post.twin_age}, ${s.post.twin_sign}`, at: Date.now() });
+    updateNav();
+
+    const link = myLink(token);
+    const linkInput = h('input', { type: 'text', id: 'my-link', readonly: true, value: link });
+    const copied = h('span', { role: 'status', 'aria-live': 'polite', class: 'muted' });
+    const linkPanel = h('div', { class: `panel ${params.get('new') ? 'alert' : ''}` },
+      params.get('new') ? h('h2', { style: 'margin-top:0' }, 'Your poster is up. Save this link') : h('h2', { style: 'margin-top:0;font-size:1.5rem' }, 'Your private link'),
+      h('p', {}, 'This link is the only way back to your matches. Anyone with it can see them, so don\'t post it publicly. Bookmark it or email it to yourself.'),
+      h('label', { for: 'my-link' }, 'Your private link'),
+      h('div', { class: 'linkbox' }, linkInput,
+        h('button', { class: 'btn small secondary', type: 'button', onclick: async () => {
+          try { await navigator.clipboard.writeText(link); copied.textContent = 'Copied.'; } catch { linkInput.select(); copied.textContent = 'Press Ctrl+C or Cmd+C to copy.'; }
+        } }, 'Copy link'), copied));
+
+    const matchesSection = h('section', { 'aria-labelledby': 'm-h' }, h('h2', { id: 'm-h' }, 'Possible twins'));
+    if (!s.matches.length) {
+      matchesSection.append(h('p', { class: 'panel' }, 'No sign of them yet. Your poster is on the board, and we\'ll check every new poster against yours. Come back with your link in a day or two, and share the board so your twin sees it.'));
+    }
+    for (const m of s.matches) matchesSection.append(matchBlock(token, m));
+
+    const delBtn = h('button', { class: 'btn small secondary', type: 'button', onclick: async () => {
+      if (!confirm('Take your poster down? This deletes it and your details for good. It can\'t be undone.')) return;
+      try { await rpc('delete_post', { t: token }); store.remove(token); boardCache = null; updateNav();
+        setPage('Poster taken down', h('div', { class: 'wrap narrow' }, h('h1', { style: 'margin-top:2.5rem' }, 'Poster taken down'), h('p', {}, 'Your poster and details have been deleted.'), h('a', { class: 'btn secondary', href: '#/' }, 'Back to the board')));
+        focusMain();
+      } catch (e) { alert(`That didn't work: ${e.message}`); }
+    } }, 'Take my poster down');
+
+    setPage('Your poster', h('div', { class: 'wrap' },
+      h('h1', { style: 'margin-top:2.5rem' }, 'Your poster'),
+      h('div', { class: 'match' },
+        poster(Object.assign({}, s.post, { found: s.matches.some(m => m.i_confirmed && m.they_confirmed) }), { noTabs: true }),
+        h('div', {}, linkPanel,
+          h('p', {}, 'Your proof song: ', h('strong', {}, `"${s.song.title}" by ${s.song.artist}`), '. A possible twin will be asked if they really played it.'),
+          h('div', { class: 'actions' }, h('button', { class: 'btn small secondary', type: 'button', onclick: () => render() }, 'Check again'), delBtn))),
+      matchesSection));
+  }
+
+  function matchBlock(token, m) {
+    const strength = m.score >= 8 ? 'Strong match' : m.score >= 4 ? 'Good match' : 'Possible match';
+    const right = h('div', {});
+    right.append(h('h3', { style: 'margin-top:0' }, strength),
+      h('p', {}, 'Their card describes someone like you, and yours describes someone like them.'));
+    if (m.i_confirmed === false || m.they_confirmed === false) {
+      right.append(h('p', { class: 'panel' }, m.i_confirmed === false ? 'You said that song isn\'t yours, so this isn\'t your twin.' : 'They said your song isn\'t theirs, so this isn\'t your twin.'));
+    } else if (m.i_confirmed && m.they_confirmed) {
+      right.append(h('div', { class: 'panel good' }, h('h3', { style: 'margin-top:0' }, 'You found each other'),
+        h('p', {}, 'You both confirmed the songs. Here\'s how to reach your twin:'),
+        h('p', { class: 'contact' }, m.their_contact)));
+    } else {
+      if (m.i_confirmed == null) {
+        const status = h('p', { role: 'status', 'aria-live': 'polite' });
+        const answer = (yes) => async () => {
+          status.textContent = 'Saving…';
+          try { await rpc('confirm_match', { t: token, match_id: m.match_id, answer: yes }); render(); }
+          catch (e) { status.textContent = `That didn't save: ${e.message}`; }
+        };
+        right.append(h('div', { class: 'panel alert' },
+          h('p', {}, 'Spotify showed them this song "from your twin\'s library":'),
+          h('p', { class: 'song' }, `"${m.their_song.title}" by ${m.their_song.artist}`),
+          h('p', {}, 'Have you played it this year?'),
+          h('div', { class: 'actions' },
+            h('button', { class: 'btn small', type: 'button', onclick: answer(true) }, 'Yes, I\'ve played it'),
+            h('button', { class: 'btn small secondary', type: 'button', onclick: answer(false) }, 'No, not me')),
+          status));
+      } else {
+        right.append(h('p', { class: 'panel' }, 'You confirmed their song. Now we\'re waiting for them to check yours.'));
+      }
+      right.append(h('p', { class: 'muted' }, m.they_confirmed ? 'They\'ve already said your song is theirs.' : 'They haven\'t checked your song yet.'));
+    }
+    return h('div', { class: 'match' }, poster(m.their_post, { noTabs: true, title: 'Their twin (you?)' }), right);
+  }
+
+  // ---------- my posters list ----------
+  function renderMine() {
+    const list = store.get();
+    setPage('My posters', h('div', { class: 'wrap narrow' }, h('h1', { style: 'margin-top:2.5rem' }, 'My posters'),
+      list.length ? h('ul', {}, list.map(x => h('li', {}, h('a', { href: `#/me/${x.token}` }, `Poster for ${x.label}`))))
+        : h('p', {}, 'No posters saved in this browser. If you put one up elsewhere, use your private link.'),
+      h('p', { class: 'muted' }, 'This list is only stored in this browser.')));
+  }
+
+  // ---------- privacy ----------
+  function renderPrivacy() {
+    setPage('Privacy', h('div', { class: 'wrap narrow' },
+      h('h1', { style: 'margin-top:2.5rem' }, 'How your details are used'),
+      h('p', {}, 'This is a small fan-made board, not part of Spotify. We collect as little as we can.'),
+      h('h2', {}, 'What goes on the public board'),
+      h('p', {}, 'Only what\'s on your twin\'s card: their nearest city, country, age, star sign, listening time, join date, your shared artists, plus your optional message and nickname. That describes your twin in broad terms, the same details Spotify designed the card to be shared with.'),
+      h('h2', {}, 'What stays private'),
+      h('p', {}, 'Your own country, city, age, star sign, listening time and join date, the song from your twin\'s library, and your contact details. We use them only to find a poster that matches yours.'),
+      h('p', {}, 'When a possible twin is found, each of you sees the song the other was shown, so you can confirm it. Your contact details are shown to your twin only after you\'ve both said yes.'),
+      h('h2', {}, 'Keeping and deleting'),
+      h('p', {}, 'Use "Take my poster down" on your private page at any time: it deletes your poster and every detail for good. We plan to clear the whole board by the end of February 2027.'),
+      h('p', {}, 'Data is stored with Supabase in London. We don\'t use tracking cookies. Your browser remembers your poster links so you can find them again.'),
+      h('h2', {}, 'Questions'),
+      h('p', {}, '[Add a contact email before launch.]')));
+  }
+
+  // ---------- routing ----------
+  function updateNav() { document.getElementById('nav-mine').hidden = store.get().length === 0; }
+  async function render() {
+    updateNav();
+    const raw = location.hash.replace(/^#/, '') || '/';
+    const [path, qs] = raw.split('?');
+    const params = new URLSearchParams(qs || '');
+    const parts = path.split('/').filter(Boolean);
+    if (parts[0] === 'post') await renderPost(params);
+    else if (parts[0] === 'me' && /^[0-9a-f-]{36}$/i.test(parts[1] || '')) await renderMe(parts[1], params);
+    else if (parts[0] === 'mine') renderMine();
+    else if (parts[0] === 'privacy') renderPrivacy();
+    else await renderBoard();
+  }
+  window.addEventListener('hashchange', async () => { await render(); focusMain(); });
+  render();
+})();
+</script>
+</body>
+</html>
